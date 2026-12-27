@@ -43,6 +43,27 @@ class PXV_Admin {
 		if ( file_exists( $css_path ) ) {
 			wp_enqueue_style( 'pxv-admin', PXV_PLUGIN_URL . 'assets/css/pxv-admin.css', array(), (string) filemtime( $css_path ) );
 		}
+		$js_path = PXV_PLUGIN_DIR . 'assets/js/pxv-admin.js';
+		if ( file_exists( $js_path ) ) {
+			$rec_map = array();
+			foreach ( PXV_CPT::get_slots() as $sk => $sm ) {
+				$rec_map[ $sk ] = (string) ( $sm['recommended'] ?? '' );
+			}
+			wp_enqueue_script( 'pxv-admin', PXV_PLUGIN_URL . 'assets/js/pxv-admin.js', array(), (string) filemtime( $js_path ), true );
+			wp_localize_script(
+				'pxv-admin',
+				'pxvAdmin',
+				array(
+					'recMap' => $rec_map,
+					'i18n'   => array(
+						'copied'      => __( 'Copiado!', 'paradoxo-vitrine' ),
+						'recommended' => __( 'Recomendado:', 'paradoxo-vitrine' ),
+						'selectImage' => __( 'Selecionar imagem', 'paradoxo-vitrine' ),
+						'previewAlt'  => __( 'Pré-visualização do criativo', 'paradoxo-vitrine' ),
+					),
+				)
+			);
+		}
 	}
 
 	/**
@@ -350,7 +371,7 @@ class PXV_Admin {
 				<input type="hidden" name="post_type" value="<?php echo esc_attr( PXV_CPT::POST_TYPE ); ?>">
 				<input type="hidden" name="page" value="pxv-reports">
 				<input type="hidden" name="range" value="<?php echo esc_attr( $f['range'] ); ?>">
-				<select name="item_id" onchange="this.form.submit()">
+				<select name="item_id" data-pxv-autosubmit="1">
 					<option value="0">Todas as campanhas</option>
 					<?php foreach ( $items as $it ) : ?>
 						<option value="<?php echo esc_attr( (string) $it->ID ); ?>" <?php selected( $f['item_id'], (int) $it->ID ); ?>>
@@ -358,7 +379,7 @@ class PXV_Admin {
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<select name="slot" onchange="this.form.submit()">
+				<select name="slot" data-pxv-autosubmit="1">
 					<option value="">Todos os espaços</option>
 					<?php foreach ( $slots as $sk => $sm ) : ?>
 						<option value="<?php echo esc_attr( $sk ); ?>" <?php selected( $f['slot'], $sk ); ?>>
@@ -482,7 +503,7 @@ class PXV_Admin {
 										<td><strong><?php echo esc_html( number_format_i18n( $ctr, 2 ) ); ?>%</strong></td>
 										<td>
 											<?php if ( class_exists( 'PXV_Share' ) && PXV_Share::is_enabled( $iid ) ) : ?>
-												<button type="button" class="pxv-btn pxv-btn--sm" title="<?php esc_attr_e( 'Copia o link público somente leitura para envio ao anunciante', 'paradoxo-vitrine' ); ?>" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $share ) ); ?>);this.textContent='<?php echo esc_js( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>';var b=this;setTimeout(function(){b.textContent='<?php echo esc_js( __( 'Link público', 'paradoxo-vitrine' ) ); ?>';},1800);">
+												<button type="button" class="pxv-btn pxv-btn--sm" title="<?php esc_attr_e( 'Copia o link público somente leitura para envio ao anunciante', 'paradoxo-vitrine' ); ?>" data-pxv-copy="<?php echo esc_attr( $share ); ?>" data-pxv-label="<?php esc_attr_e( 'Link público', 'paradoxo-vitrine' ); ?>" data-pxv-copied="<?php esc_attr_e( 'Copiado!', 'paradoxo-vitrine' ); ?>">
 													<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
 													<?php esc_html_e( 'Link público', 'paradoxo-vitrine' ); ?>
 												</button>

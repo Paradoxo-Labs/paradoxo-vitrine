@@ -261,7 +261,7 @@ class PXV_CPT {
 				</select>
 				<div class="pxv-shortcode-row">
 					<code id="pxv_shortcode_val"><?php echo esc_html( $shortcode ); ?></code>
-					<button type="button" class="pxv-btn pxv-btn--sm" id="pxv_copy_shortcode"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
+					<button type="button" class="pxv-btn pxv-btn--sm" id="pxv_copy_shortcode" data-pxv-copy-target="pxv_shortcode_val" data-pxv-label="<?php esc_attr_e( 'Copiar', 'paradoxo-vitrine' ); ?>" data-pxv-copied="<?php esc_attr_e( 'Copiado!', 'paradoxo-vitrine' ); ?>"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
 				</div>
 			</div>
 
@@ -356,97 +356,15 @@ class PXV_CPT {
 						<label><input type="radio" name="pxv_share_enabled" value="1" <?php checked( $share_on ); ?>><span><?php esc_html_e( 'Ativado', 'paradoxo-vitrine' ); ?></span></label>
 					</div>
 					<div class="pxv-input-row">
-						<input type="text" readonly value="<?php echo esc_attr( $report_url ); ?>" onclick="this.select();">
-						<button type="button" class="pxv-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $report_url ) ); ?>);this.textContent='<?php echo esc_js( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>';var b=this;setTimeout(function(){b.textContent='<?php echo esc_js( __( 'Copiar', 'paradoxo-vitrine' ) ); ?>';},1800);"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
+						<input type="text" readonly value="<?php echo esc_attr( $report_url ); ?>" data-pxv-select="1">
+						<button type="button" class="pxv-btn" data-pxv-copy="<?php echo esc_attr( $report_url ); ?>" data-pxv-label="<?php esc_attr_e( 'Copiar', 'paradoxo-vitrine' ); ?>" data-pxv-copied="<?php esc_attr_e( 'Copiado!', 'paradoxo-vitrine' ); ?>"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
 						<a href="<?php echo esc_url( $report_url ); ?>" target="_blank" rel="noopener noreferrer" class="pxv-btn"><?php esc_html_e( 'Abrir', 'paradoxo-vitrine' ); ?></a>
-						<a href="<?php echo esc_url( $regen_url ); ?>" class="pxv-btn" onclick="return confirm('<?php echo esc_js( __( 'Gerar um novo link e invalidar o anterior?', 'paradoxo-vitrine' ) ); ?>');"><?php esc_html_e( 'Revogar', 'paradoxo-vitrine' ); ?></a>
+						<a href="<?php echo esc_url( $regen_url ); ?>" class="pxv-btn" data-pxv-confirm="<?php esc_attr_e( 'Gerar um novo link e invalidar o anterior?', 'paradoxo-vitrine' ); ?>"><?php esc_html_e( 'Revogar', 'paradoxo-vitrine' ); ?></a>
 					</div>
 					<p class="pxv-help"><?php esc_html_e( 'Desativado por padrão. Ative apenas se quiser enviar o link desta campanha ao anunciante.', 'paradoxo-vitrine' ); ?></p>
 				</div>
 			<?php endif; ?>
 		</div>
-
-		<script>
-		(function(){
-			var recMap = <?php echo wp_json_encode( $rec_map ); ?>;
-			var slotSel = document.getElementById('pxv_slot');
-			var scVal = document.getElementById('pxv_shortcode_val');
-			var copySc = document.getElementById('pxv_copy_shortcode');
-			var prevBox = document.getElementById('pxv_preview_desktop');
-			var prevMeta = document.getElementById('pxv_preview_meta');
-
-			function updatePreviewMeta(){
-				if (!prevMeta) return;
-				var img = document.getElementById('pxv_preview_img');
-				var rec = (slotSel && recMap[slotSel.value]) ? recMap[slotSel.value] : '';
-				var parts = [];
-				if (img && img.naturalWidth && img.naturalHeight) {
-					parts.push(img.naturalWidth + ' × ' + img.naturalHeight + ' px');
-				}
-				if (rec) {
-					parts.push(<?php echo wp_json_encode( __( 'Recomendado:', 'paradoxo-vitrine' ) ); ?> + ' ' + rec);
-				}
-				prevMeta.textContent = parts.join(' • ');
-			}
-
-			var initImg = document.getElementById('pxv_preview_img');
-			if (initImg) {
-				if (initImg.complete) updatePreviewMeta();
-				else initImg.addEventListener('load', updatePreviewMeta);
-			}
-
-			if (slotSel) {
-				slotSel.addEventListener('change', function(){
-					if (scVal) scVal.textContent = '[paradoxo_vitrine slot="' + slotSel.value + '"]';
-					updatePreviewMeta();
-				});
-			}
-
-			if (copySc && scVal) {
-				copySc.addEventListener('click', function(){
-					if (navigator.clipboard) navigator.clipboard.writeText(scVal.textContent);
-					copySc.textContent = <?php echo wp_json_encode( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>;
-					setTimeout(function(){ copySc.textContent = <?php echo wp_json_encode( __( 'Copiar', 'paradoxo-vitrine' ) ); ?>; }, 1800);
-				});
-			}
-
-			var radios = document.querySelectorAll('input[name="pxv_kind"]');
-			function sync(){
-				var checked = document.querySelector('input[name="pxv_kind"]:checked');
-				var isCode = checked && checked.value === 'code';
-				document.querySelectorAll('.pxv-only-image').forEach(function(el){ el.classList.toggle('pxv-is-hidden', isCode); });
-				document.querySelectorAll('.pxv-only-code').forEach(function(el){ el.classList.toggle('pxv-is-hidden', !isCode); });
-			}
-			radios.forEach(function(r){ r.addEventListener('change', sync); });
-
-			document.querySelectorAll('.pxv-pick-media').forEach(function(btn){
-				btn.addEventListener('click', function(){
-					if (!window.wp || !wp.media) return;
-					var target = document.getElementById(btn.getAttribute('data-target'));
-					var frame = wp.media({ title: 'Selecionar imagem', multiple: false, library: { type: 'image' } });
-					frame.on('select', function(){
-						var att = frame.state().get('selection').first().toJSON();
-						if (target) {
-							target.value = att.url;
-							if (target.id === 'pxv_img_desktop' && prevBox) {
-								prevBox.classList.remove('pxv-is-hidden');
-								var oldImg = document.getElementById('pxv_preview_img');
-								if (!oldImg) {
-									oldImg = document.createElement('img');
-									oldImg.id = 'pxv_preview_img';
-									oldImg.alt = 'Pré-visualização do criativo';
-									prevBox.insertBefore(oldImg, prevMeta);
-								}
-								oldImg.onload = updatePreviewMeta;
-								oldImg.src = att.url;
-							}
-						}
-					});
-					frame.open();
-				});
-			});
-		})();
-		</script>
 		<?php
 	}
 

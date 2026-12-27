@@ -360,7 +360,7 @@ class PXV_Slots {
 										<td><span class="pxv-tag"><?php echo esc_html( $modes[ $mode ] ?? $modes['none'] ); ?></span></td>
 										<td>
 											<?php if ( $is_cus ) : ?>
-												<a href="<?php echo esc_url( $del ); ?>" class="pxv-btn pxv-btn--sm" onclick="return confirm('<?php echo esc_js( __( 'Remover este espaço?', 'paradoxo-vitrine' ) ); ?>');"><?php esc_html_e( 'Remover', 'paradoxo-vitrine' ); ?></a>
+												<a href="<?php echo esc_url( $del ); ?>" class="pxv-btn pxv-btn--sm" data-pxv-confirm="<?php esc_attr_e( 'Remover este espaço?', 'paradoxo-vitrine' ); ?>"><?php esc_html_e( 'Remover', 'paradoxo-vitrine' ); ?></a>
 											<?php else : ?>
 												<span class="pxv-help"><?php esc_html_e( 'Padrão', 'paradoxo-vitrine' ); ?></span>
 											<?php endif; ?>

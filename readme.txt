@@ -2,8 +2,9 @@
 Contributors: paradoxolabs
 Tags: banners, ads, sponsors, analytics, lightweight
 Requires at least: 6.0
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +42,18 @@ Principais recursos:
 3. Acesse **Vitrine** no menu lateral para cadastrar suas campanhas.
 4. Exiba um espaço via shortcode `[paradoxo_vitrine]` (`topo_1` por padrão), `[paradoxo_vitrine slot="topo_1"]` ou no tema via `pxv_render_slot( 'topo_1' )`.
 
+== Screenshots ==
+
+1. Painel de relatórios com KPIs, gráfico SVG de evolução diária e divisão desktop/mobile.
+2. Gerenciador de espaços personalizados e inserção automática em matérias.
+3. Edição de campanha com seleção de dispositivo, preview de dimensões e link compartilhável opcional.
+
 == Changelog ==
+
+= 1.5.2 =
+* Move todo JavaScript inline e atributos `onclick`/`onchange` do WP Admin para `assets/js/pxv-admin.js`.
+* Remove `load_plugin_textdomain()` (carregamento automático de traduções pelo WordPress desde a versão 4.6).
+* Adiciona `Tested up to: 7.2`, seção `Screenshots` no `readme.txt` e script `scripts/build-wporg-zip.sh` para gerar pacote limpo do WordPress.org.
 
 = 1.5.1 =
 * Adota a marca 02A — Deslocamento (identidade 1.0.0), com Syne 700 e Space Mono 400 em curvas nos SVGs oficiais.

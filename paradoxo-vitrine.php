@@ -3,7 +3,7 @@
  * Plugin Name: Paradoxo Vitrine
  * Plugin URI: https://github.com/Paradoxo-Labs/paradoxo-vitrine
  * Description: Gerenciamento leve, gratuito e open-source de espaços patrocinados, banners próprios e tags de mídia — compatível com cache de página e reserva de espaço para reduzir saltos de layout (CLS).
- * Version: 1.5.1
+ * Version: 1.5.2
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: Paradoxo Labs
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PXV_VERSION', '1.5.1' );
+define( 'PXV_VERSION', '1.5.2' );
 define( 'PXV_PLUGIN_FILE', __FILE__ );
 define( 'PXV_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PXV_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -53,7 +53,6 @@ function pxv_deactivate(): void {
  * Inicializa o plugin.
  */
 function pxv_init(): void {
-	load_plugin_textdomain( 'paradoxo-vitrine', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	PXV_CPT::init();
 	PXV_Cache::init();
 	PXV_Slots::init();
