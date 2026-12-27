@@ -91,8 +91,7 @@ class PXV_Share {
 		$item_id = (int) $found[0];
 		$stored  = (string) get_post_meta( $item_id, '_pxv_share_token', true );
 		if ( ! hash_equals( $stored, $token ) || ! self::is_enabled( $item_id ) ) {
-			status_header( 404 );
-			wp_die( 'Relatório não encontrado ou desativado.' );
+			wp_die( 'Relatório não encontrado ou desativado.', 'Não encontrado', array( 'response' => 404 ) );
 		}
 
 		global $wpdb;
