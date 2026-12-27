@@ -1,6 +1,6 @@
 <?php
 /**
- * Registro do CPT `pxv_item`, espaços configuráveis e CRUD moderno com branding Paradoxo.
+ * Registro do CPT `pxv_item`, espaços configuráveis e CRUD refinado (Paradoxo Labs).
  *
  * @package paradoxo-vitrine
  */
@@ -30,6 +30,7 @@ class PXV_CPT {
 		if ( ! $screen || self::POST_TYPE !== $screen->post_type || false !== strpos( (string) $screen->id, 'pxv-reports' ) ) {
 			return;
 		}
+		$is_new      = ( 'add' === $screen->action );
 		$reports_url = admin_url( 'edit.php?post_type=' . self::POST_TYPE . '&page=pxv-reports' );
 		?>
 		<div class="pxv-brand-bar">
@@ -39,29 +40,31 @@ class PXV_CPT {
 					<span class="pxv-sep">|</span>
 					<span class="pxv-wordmark">vitrine<span class="pxv-wordmark-dot">.</span></span>
 				</div>
-				<p class="pxv-brand-sub">Gerenciamento de espaços patrocinados, criativos próprios e tags externas.</p>
+				<p class="pxv-brand-sub"><?php esc_html_e( 'Gerenciamento de espaços patrocinados, criativos próprios e tags externas.', 'paradoxo-vitrine' ); ?></p>
 			</div>
 			<div class="pxv-bar-actions">
-				<a href="<?php echo esc_url( $reports_url ); ?>" class="pxv-btn pxv-btn--dark-outline">Relatórios</a>
-				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . self::POST_TYPE ) ); ?>" class="pxv-btn pxv-btn--action">+ Nova campanha</a>
+				<a href="<?php echo esc_url( $reports_url ); ?>" class="pxv-btn pxv-btn--dark-outline"><?php esc_html_e( 'Relatórios', 'paradoxo-vitrine' ); ?></a>
+				<?php if ( ! $is_new ) : ?>
+					<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . self::POST_TYPE ) ); ?>" class="pxv-btn pxv-btn--action"><?php esc_html_e( '+ Nova campanha', 'paradoxo-vitrine' ); ?></a>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
 	}
 
 	/**
-	 * @return array<string, array{label: string, min_height: int}>
+	 * @return array<string, array{label: string, min_height: int, recommended: string}>
 	 */
 	public static function get_slots(): array {
 		$defaults = array(
-			'topo_1'    => array( 'label' => 'Topo 1 (Horizontal)', 'min_height' => 90 ),
-			'topo_2'    => array( 'label' => 'Topo 2 (Horizontal)', 'min_height' => 90 ),
-			'meio_1'    => array( 'label' => 'Meio 1 (Horizontal)', 'min_height' => 90 ),
-			'meio_2'    => array( 'label' => 'Meio 2 (Horizontal)', 'min_height' => 90 ),
-			'interno_1' => array( 'label' => 'Interno 1 (Matéria)', 'min_height' => 90 ),
-			'interno_2' => array( 'label' => 'Interno 2 (Matéria)', 'min_height' => 90 ),
-			'lateral_1' => array( 'label' => 'Lateral 1 (Sidebar)', 'min_height' => 250 ),
-			'lateral_2' => array( 'label' => 'Lateral 2 (Sidebar)', 'min_height' => 250 ),
+			'topo_1'    => array( 'label' => __( 'Topo 1 (Horizontal)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 970 × 90 px' ),
+			'topo_2'    => array( 'label' => __( 'Topo 2 (Horizontal)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 970 × 90 px' ),
+			'meio_1'    => array( 'label' => __( 'Meio 1 (Horizontal)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 970 × 90 px' ),
+			'meio_2'    => array( 'label' => __( 'Meio 2 (Horizontal)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 970 × 90 px' ),
+			'interno_1' => array( 'label' => __( 'Interno 1 (Matéria)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 300 × 250 px' ),
+			'interno_2' => array( 'label' => __( 'Interno 2 (Matéria)', 'paradoxo-vitrine' ), 'min_height' => 90, 'recommended' => '728 × 90 px ou 300 × 250 px' ),
+			'lateral_1' => array( 'label' => __( 'Lateral 1 (Sidebar)', 'paradoxo-vitrine' ), 'min_height' => 250, 'recommended' => '300 × 250 px' ),
+			'lateral_2' => array( 'label' => __( 'Lateral 2 (Sidebar)', 'paradoxo-vitrine' ), 'min_height' => 250, 'recommended' => '300 × 500 px ou 300 × 600 px' ),
 		);
 
 		return (array) apply_filters( 'pxv_slots', $defaults );
@@ -72,12 +75,21 @@ class PXV_CPT {
 			self::POST_TYPE,
 			array(
 				'labels'          => array(
-					'name'          => 'Vitrine',
-					'singular_name' => 'Campanha',
-					'add_new_item'  => 'Nova campanha',
-					'edit_item'     => 'Editar campanha',
-					'all_items'     => 'Campanhas',
-					'menu_name'     => 'Vitrine',
+					'name'                  => __( 'Vitrine', 'paradoxo-vitrine' ),
+					'singular_name'         => __( 'Campanha', 'paradoxo-vitrine' ),
+					'add_new'               => __( 'Nova campanha', 'paradoxo-vitrine' ),
+					'add_new_item'          => __( 'Nova campanha', 'paradoxo-vitrine' ),
+					'edit_item'             => __( 'Editar campanha', 'paradoxo-vitrine' ),
+					'new_item'              => __( 'Nova campanha', 'paradoxo-vitrine' ),
+					'view_item'             => __( 'Ver campanha', 'paradoxo-vitrine' ),
+					'search_items'          => __( 'Pesquisar campanhas', 'paradoxo-vitrine' ),
+					'not_found'             => __( 'Nenhuma campanha encontrada.', 'paradoxo-vitrine' ),
+					'not_found_in_trash'    => __( 'Nenhuma campanha na lixeira.', 'paradoxo-vitrine' ),
+					'all_items'             => __( 'Campanhas', 'paradoxo-vitrine' ),
+					'menu_name'             => __( 'Vitrine', 'paradoxo-vitrine' ),
+					'filter_items_list'     => __( 'Filtrar lista de campanhas', 'paradoxo-vitrine' ),
+					'items_list_navigation' => __( 'Navegação da lista de campanhas', 'paradoxo-vitrine' ),
+					'items_list'            => __( 'Lista de campanhas', 'paradoxo-vitrine' ),
 				),
 				'public'          => false,
 				'show_ui'         => true,
@@ -102,7 +114,7 @@ class PXV_CPT {
 	public static function add_meta_boxes(): void {
 		add_meta_box(
 			'pxv_settings',
-			'Configuração da Campanha e Criativo',
+			__( 'Configuração da Campanha e Criativo', 'paradoxo-vitrine' ),
 			array( __CLASS__, 'render_meta_box' ),
 			self::POST_TYPE,
 			'normal',
@@ -125,95 +137,116 @@ class PXV_CPT {
 		$start_date  = (string) get_post_meta( $post->ID, '_pxv_start_date', true );
 		$end_date    = (string) get_post_meta( $post->ID, '_pxv_end_date', true );
 		$slots       = self::get_slots();
+		$rec_map     = array();
+		foreach ( $slots as $sk => $sm ) {
+			$rec_map[ $sk ] = (string) ( $sm['recommended'] ?? '' );
+		}
+		$current_rec = $rec_map[ $slot ] ?? '';
+		$shortcode   = '[paradoxo_vitrine slot="' . $slot . '"]';
 		?>
 		<div class="pxv-form-grid">
+			<div class="pxv-status-note">
+				<?php esc_html_e( 'Dica de fluxo: o botão "Publicar/Atualizar" à direita salva o registro no WordPress. O seletor "Ativa / Pausada" abaixo controla se a campanha está sendo exibida no site.', 'paradoxo-vitrine' ); ?>
+			</div>
+
 			<div class="pxv-field">
-				<label>Status</label>
-				<div class="pxv-seg">
-					<label><input type="radio" name="pxv_active" value="1" <?php checked( $status, '1' ); ?>><span>Ativa</span></label>
-					<label><input type="radio" name="pxv_active" value="0" <?php checked( $status, '0' ); ?>><span>Pausada</span></label>
+				<span class="pxv-field-label"><?php esc_html_e( 'Veiculação', 'paradoxo-vitrine' ); ?></span>
+				<div class="pxv-seg" role="radiogroup" aria-label="<?php esc_attr_e( 'Veiculação da campanha', 'paradoxo-vitrine' ); ?>">
+					<label><input type="radio" name="pxv_active" value="1" <?php checked( $status, '1' ); ?>><span><?php esc_html_e( 'Ativa', 'paradoxo-vitrine' ); ?></span></label>
+					<label><input type="radio" name="pxv_active" value="0" <?php checked( $status, '0' ); ?>><span><?php esc_html_e( 'Pausada', 'paradoxo-vitrine' ); ?></span></label>
 				</div>
 			</div>
 
 			<div class="pxv-field">
-				<label>Tipo de criativo</label>
-				<div class="pxv-seg">
-					<label><input type="radio" name="pxv_kind" value="image" <?php checked( $kind, 'image' ); ?>><span>Imagem própria</span></label>
-					<label><input type="radio" name="pxv_kind" value="code" <?php checked( $kind, 'code' ); ?>><span>Tag externa</span></label>
+				<span class="pxv-field-label"><?php esc_html_e( 'Tipo de criativo', 'paradoxo-vitrine' ); ?></span>
+				<div class="pxv-seg" role="radiogroup" aria-label="<?php esc_attr_e( 'Tipo de criativo', 'paradoxo-vitrine' ); ?>">
+					<label><input type="radio" name="pxv_kind" value="image" <?php checked( $kind, 'image' ); ?>><span><?php esc_html_e( 'Imagem própria', 'paradoxo-vitrine' ); ?></span></label>
+					<label><input type="radio" name="pxv_kind" value="code" <?php checked( $kind, 'code' ); ?>><span><?php esc_html_e( 'Tag externa', 'paradoxo-vitrine' ); ?></span></label>
 				</div>
 			</div>
 
 			<div class="pxv-field">
-				<label for="pxv_slot">Espaço</label>
+				<label for="pxv_slot"><?php esc_html_e( 'Espaço', 'paradoxo-vitrine' ); ?></label>
 				<select name="pxv_slot" id="pxv_slot">
 					<?php foreach ( $slots as $key => $meta ) : ?>
 						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $slot, $key ); ?>>
-							<?php echo esc_html( $meta['label'] ); ?> (<?php echo esc_html( $key ); ?>)
+							<?php echo esc_html( $meta['label'] . ' (' . $key . ')' ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<p class="pxv-help">Shortcode: <code>[paradoxo_vitrine slot="<?php echo esc_html( $slot ); ?>"]</code></p>
+				<div class="pxv-shortcode-row">
+					<code id="pxv_shortcode_val"><?php echo esc_html( $shortcode ); ?></code>
+					<button type="button" class="pxv-btn pxv-btn--sm" id="pxv_copy_shortcode"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
+				</div>
 			</div>
 
 			<div class="pxv-field">
-				<label for="pxv_device">Dispositivo</label>
+				<label for="pxv_device"><?php esc_html_e( 'Dispositivo', 'paradoxo-vitrine' ); ?></label>
 				<select name="pxv_device" id="pxv_device">
-					<option value="all" <?php selected( $device, 'all' ); ?>>Todos (Desktop + Mobile)</option>
-					<option value="desktop" <?php selected( $device, 'desktop' ); ?>>Somente Desktop</option>
-					<option value="mobile" <?php selected( $device, 'mobile' ); ?>>Somente Mobile</option>
+					<option value="all" <?php selected( $device, 'all' ); ?>><?php esc_html_e( 'Todos (Desktop + Mobile)', 'paradoxo-vitrine' ); ?></option>
+					<option value="desktop" <?php selected( $device, 'desktop' ); ?>><?php esc_html_e( 'Somente Desktop', 'paradoxo-vitrine' ); ?></option>
+					<option value="mobile" <?php selected( $device, 'mobile' ); ?>><?php esc_html_e( 'Somente Mobile', 'paradoxo-vitrine' ); ?></option>
 				</select>
 			</div>
 
 			<div class="pxv-divider"></div>
 
-			<div class="pxv-field pxv-field--full pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
-				<label for="pxv_img_desktop">Imagem Desktop</label>
+			<div class="pxv-field pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
+				<label for="pxv_img_desktop"><?php esc_html_e( 'Imagem Desktop', 'paradoxo-vitrine' ); ?></label>
 				<div class="pxv-input-row">
 					<input type="url" name="pxv_img_desktop" id="pxv_img_desktop" value="<?php echo esc_attr( $img_desktop ); ?>" placeholder="https://.../banner.webp">
-					<button type="button" class="pxv-btn pxv-pick-media" data-target="pxv_img_desktop">Biblioteca</button>
-				</div>
-				<div class="pxv-preview-box<?php echo $img_desktop ? '' : ' pxv-is-hidden'; ?>" id="pxv_preview_desktop">
-					<?php if ( $img_desktop ) : ?>
-						<img src="<?php echo esc_url( $img_desktop ); ?>" alt="Pré-visualização">
-					<?php endif; ?>
+					<button type="button" class="pxv-btn pxv-pick-media" data-target="pxv_img_desktop"><?php esc_html_e( 'Biblioteca', 'paradoxo-vitrine' ); ?></button>
 				</div>
 			</div>
 
 			<div class="pxv-field pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
-				<label for="pxv_img_mobile">Imagem Mobile (opcional)</label>
+				<label for="pxv_img_mobile"><?php esc_html_e( 'Imagem Mobile (opcional)', 'paradoxo-vitrine' ); ?></label>
 				<div class="pxv-input-row">
 					<input type="url" name="pxv_img_mobile" id="pxv_img_mobile" value="<?php echo esc_attr( $img_mobile ); ?>" placeholder="https://.../banner-mobile.webp">
-					<button type="button" class="pxv-btn pxv-pick-media" data-target="pxv_img_mobile">Biblioteca</button>
+					<button type="button" class="pxv-btn pxv-pick-media" data-target="pxv_img_mobile"><?php esc_html_e( 'Biblioteca', 'paradoxo-vitrine' ); ?></button>
 				</div>
 			</div>
 
 			<div class="pxv-field pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
-				<label for="pxv_link_url">Link de destino</label>
+				<label for="pxv_link_url"><?php esc_html_e( 'Link de destino', 'paradoxo-vitrine' ); ?></label>
 				<input type="url" name="pxv_link_url" id="pxv_link_url" value="<?php echo esc_attr( $link_url ); ?>" placeholder="https://anunciante.com.br">
 			</div>
 
+			<div class="pxv-field pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
+				<label for="pxv_alt"><?php esc_html_e( 'Texto alternativo (alt)', 'paradoxo-vitrine' ); ?></label>
+				<input type="text" name="pxv_alt" id="pxv_alt" value="<?php echo esc_attr( $alt_text ); ?>" placeholder="<?php esc_attr_e( 'Nome do anunciante ou descrição curta', 'paradoxo-vitrine' ); ?>">
+			</div>
+
 			<div class="pxv-field pxv-field--full pxv-only-image<?php echo 'code' === $kind ? ' pxv-is-hidden' : ''; ?>">
-				<label for="pxv_alt">Texto alternativo (alt)</label>
-				<input type="text" name="pxv_alt" id="pxv_alt" value="<?php echo esc_attr( $alt_text ); ?>" placeholder="Nome do anunciante ou descrição curta">
+				<div class="pxv-preview-box<?php echo $img_desktop ? '' : ' pxv-is-hidden'; ?>" id="pxv_preview_desktop">
+					<?php if ( $img_desktop ) : ?>
+						<img id="pxv_preview_img" src="<?php echo esc_url( $img_desktop ); ?>" alt="<?php esc_attr_e( 'Pré-visualização do criativo', 'paradoxo-vitrine' ); ?>">
+					<?php endif; ?>
+					<div class="pxv-preview-meta" id="pxv_preview_meta">
+						<?php if ( $current_rec ) : ?>
+							<?php echo esc_html( sprintf( __( 'Recomendado: %s', 'paradoxo-vitrine' ), $current_rec ) ); ?>
+						<?php endif; ?>
+					</div>
+				</div>
 			</div>
 
 			<div class="pxv-field pxv-field--full pxv-only-code<?php echo 'image' === $kind ? ' pxv-is-hidden' : ''; ?>">
-				<label for="pxv_code">Tag de terceiro (HTML / Script)</label>
-				<textarea name="pxv_code" id="pxv_code" rows="7" class="code" placeholder="Cole aqui a tag oficial (ex.: Metrike, AdSense, GAM)"><?php echo esc_textarea( $third_party ); ?></textarea>
-				<p class="pxv-help">Entregue intacta para auditoria. O plugin extrai automaticamente <code>preconnect</code> no <code>&lt;head&gt;</code>. Requer <code>unfiltered_html</code>.</p>
+				<label for="pxv_code"><?php esc_html_e( 'Tag de terceiro (HTML / Script)', 'paradoxo-vitrine' ); ?></label>
+				<textarea name="pxv_code" id="pxv_code" rows="7" class="code" placeholder="<?php esc_attr_e( 'Cole aqui a tag oficial (ex.: Metrike, AdSense, GAM)', 'paradoxo-vitrine' ); ?>"><?php echo esc_textarea( $third_party ); ?></textarea>
+				<p class="pxv-help"><?php esc_html_e( 'Entregue intacta para auditoria. O plugin extrai automaticamente preconnect no <head>. Requer permissão unfiltered_html.', 'paradoxo-vitrine' ); ?></p>
 			</div>
 
 			<div class="pxv-divider"></div>
 
 			<div class="pxv-field">
-				<label for="pxv_start_date">Início da veiculação</label>
+				<label for="pxv_start_date"><?php esc_html_e( 'Início da veiculação', 'paradoxo-vitrine' ); ?></label>
 				<input type="date" name="pxv_start_date" id="pxv_start_date" value="<?php echo esc_attr( $start_date ); ?>">
 			</div>
 
 			<div class="pxv-field">
-				<label for="pxv_end_date">Fim da veiculação</label>
+				<label for="pxv_end_date"><?php esc_html_e( 'Fim da veiculação', 'paradoxo-vitrine' ); ?></label>
 				<input type="date" name="pxv_end_date" id="pxv_end_date" value="<?php echo esc_attr( $end_date ); ?>">
-				<p class="pxv-help">Deixe vazio para exibição contínua.</p>
+				<p class="pxv-help"><?php esc_html_e( 'Deixe vazio para exibição contínua.', 'paradoxo-vitrine' ); ?></p>
 			</div>
 
 			<?php if ( class_exists( 'PXV_Share' ) && 'auto-draft' !== $post->post_status ) : ?>
@@ -232,31 +265,75 @@ class PXV_CPT {
 				);
 				?>
 				<div class="pxv-field pxv-field--full">
-					<label>Link compartilhável para o anunciante (somente leitura)</label>
-					<div class="pxv-seg" style="margin-bottom:8px;">
-						<label><input type="radio" name="pxv_share_enabled" value="0" <?php checked( ! $share_on ); ?>><span>Desativado</span></label>
-						<label><input type="radio" name="pxv_share_enabled" value="1" <?php checked( $share_on ); ?>><span>Ativado</span></label>
+					<span class="pxv-field-label"><?php esc_html_e( 'Link compartilhável para o anunciante (somente leitura)', 'paradoxo-vitrine' ); ?></span>
+					<div class="pxv-seg" style="margin-bottom:8px;" role="radiogroup" aria-label="<?php esc_attr_e( 'Status do link compartilhável', 'paradoxo-vitrine' ); ?>">
+						<label><input type="radio" name="pxv_share_enabled" value="0" <?php checked( ! $share_on ); ?>><span><?php esc_html_e( 'Desativado', 'paradoxo-vitrine' ); ?></span></label>
+						<label><input type="radio" name="pxv_share_enabled" value="1" <?php checked( $share_on ); ?>><span><?php esc_html_e( 'Ativado', 'paradoxo-vitrine' ); ?></span></label>
 					</div>
 					<div class="pxv-input-row">
 						<input type="text" readonly value="<?php echo esc_attr( $report_url ); ?>" onclick="this.select();">
-						<button type="button" class="pxv-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $report_url ) ); ?>);this.textContent='Copiado';var b=this;setTimeout(function(){b.textContent='Copiar';},1800);">Copiar</button>
-						<a href="<?php echo esc_url( $report_url ); ?>" target="_blank" rel="noopener noreferrer" class="pxv-btn">Abrir</a>
-						<a href="<?php echo esc_url( $regen_url ); ?>" class="pxv-btn" onclick="return confirm('Gerar um novo link e invalidar o anterior?');">Revogar</a>
+						<button type="button" class="pxv-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $report_url ) ); ?>);this.textContent='<?php echo esc_js( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>';var b=this;setTimeout(function(){b.textContent='<?php echo esc_js( __( 'Copiar', 'paradoxo-vitrine' ) ); ?>';},1800);"><?php esc_html_e( 'Copiar', 'paradoxo-vitrine' ); ?></button>
+						<a href="<?php echo esc_url( $report_url ); ?>" target="_blank" rel="noopener noreferrer" class="pxv-btn"><?php esc_html_e( 'Abrir', 'paradoxo-vitrine' ); ?></a>
+						<a href="<?php echo esc_url( $regen_url ); ?>" class="pxv-btn" onclick="return confirm('<?php echo esc_js( __( 'Gerar um novo link e invalidar o anterior?', 'paradoxo-vitrine' ) ); ?>');"><?php esc_html_e( 'Revogar', 'paradoxo-vitrine' ); ?></a>
 					</div>
-					<p class="pxv-help">Desativado por padrão. Ative apenas se quiser enviar o link desta campanha ao anunciante.</p>
+					<p class="pxv-help"><?php esc_html_e( 'Desativado por padrão. Ative apenas se quiser enviar o link desta campanha ao anunciante.', 'paradoxo-vitrine' ); ?></p>
 				</div>
 			<?php endif; ?>
 		</div>
 
 		<script>
 		(function(){
+			var recMap = <?php echo wp_json_encode( $rec_map ); ?>;
+			var slotSel = document.getElementById('pxv_slot');
+			var scVal = document.getElementById('pxv_shortcode_val');
+			var copySc = document.getElementById('pxv_copy_shortcode');
+			var prevBox = document.getElementById('pxv_preview_desktop');
+			var prevMeta = document.getElementById('pxv_preview_meta');
+
+			function updatePreviewMeta(){
+				if (!prevMeta) return;
+				var img = document.getElementById('pxv_preview_img');
+				var rec = (slotSel && recMap[slotSel.value]) ? recMap[slotSel.value] : '';
+				var parts = [];
+				if (img && img.naturalWidth && img.naturalHeight) {
+					parts.push(img.naturalWidth + ' × ' + img.naturalHeight + ' px');
+				}
+				if (rec) {
+					parts.push('Recomendado: ' + rec);
+				}
+				prevMeta.textContent = parts.join(' • ');
+			}
+
+			var initImg = document.getElementById('pxv_preview_img');
+			if (initImg) {
+				if (initImg.complete) updatePreviewMeta();
+				else initImg.addEventListener('load', updatePreviewMeta);
+			}
+
+			if (slotSel) {
+				slotSel.addEventListener('change', function(){
+					if (scVal) scVal.textContent = '[paradoxo_vitrine slot="' + slotSel.value + '"]';
+					updatePreviewMeta();
+				});
+			}
+
+			if (copySc && scVal) {
+				copySc.addEventListener('click', function(){
+					if (navigator.clipboard) navigator.clipboard.writeText(scVal.textContent);
+					copySc.textContent = 'Copiado!';
+					setTimeout(function(){ copySc.textContent = 'Copiar'; }, 1800);
+				});
+			}
+
 			var radios = document.querySelectorAll('input[name="pxv_kind"]');
 			function sync(){
-				var isCode = document.querySelector('input[name="pxv_kind"]:checked')?.value === 'code';
+				var checked = document.querySelector('input[name="pxv_kind"]:checked');
+				var isCode = checked && checked.value === 'code';
 				document.querySelectorAll('.pxv-only-image').forEach(function(el){ el.classList.toggle('pxv-is-hidden', isCode); });
 				document.querySelectorAll('.pxv-only-code').forEach(function(el){ el.classList.toggle('pxv-is-hidden', !isCode); });
 			}
 			radios.forEach(function(r){ r.addEventListener('change', sync); });
+
 			document.querySelectorAll('.pxv-pick-media').forEach(function(btn){
 				btn.addEventListener('click', function(){
 					if (!window.wp || !wp.media) return;
@@ -266,9 +343,17 @@ class PXV_CPT {
 						var att = frame.state().get('selection').first().toJSON();
 						if (target) {
 							target.value = att.url;
-							if (target.id === 'pxv_img_desktop') {
-								var box = document.getElementById('pxv_preview_desktop');
-								if (box) { box.classList.remove('pxv-is-hidden'); box.innerHTML = '<img src="' + att.url + '" alt="Pré-visualização">'; }
+							if (target.id === 'pxv_img_desktop' && prevBox) {
+								prevBox.classList.remove('pxv-is-hidden');
+								var oldImg = document.getElementById('pxv_preview_img');
+								if (!oldImg) {
+									oldImg = document.createElement('img');
+									oldImg.id = 'pxv_preview_img';
+									oldImg.alt = 'Pré-visualização do criativo';
+									prevBox.insertBefore(oldImg, prevMeta);
+								}
+								oldImg.onload = updatePreviewMeta;
+								oldImg.src = att.url;
 							}
 						}
 					});
@@ -323,12 +408,13 @@ class PXV_CPT {
 	public static function columns( array $cols ): array {
 		return array(
 			'cb'          => $cols['cb'] ?? '',
-			'pxv_preview' => 'Criativo',
-			'title'       => 'Campanha',
-			'pxv_slot'    => 'Espaço',
-			'pxv_kind'    => 'Tipo',
-			'pxv_status'  => 'Status',
-			'pxv_dates'   => 'Período',
+			'pxv_preview' => __( 'Criativo', 'paradoxo-vitrine' ),
+			'title'       => __( 'Campanha', 'paradoxo-vitrine' ),
+			'pxv_slot'    => __( 'Espaço', 'paradoxo-vitrine' ),
+			'pxv_kind'    => __( 'Tipo', 'paradoxo-vitrine' ),
+			'pxv_status'  => __( 'Veiculação', 'paradoxo-vitrine' ),
+			'pxv_stats'   => __( '30d (Imp / Cliques)', 'paradoxo-vitrine' ),
+			'pxv_dates'   => __( 'Período', 'paradoxo-vitrine' ),
 		);
 	}
 
@@ -339,7 +425,7 @@ class PXV_CPT {
 			if ( 'code' === $kind ) {
 				echo '<span class="pxv-tag">TAG</span>';
 			} elseif ( $img ) {
-				echo '<img src="' . esc_url( $img ) . '" alt="" style="width:68px;height:40px;object-fit:cover;border-radius:3px;border:1px solid #dad6cc;display:block;">';
+				echo '<img src="' . esc_url( $img ) . '" alt="" style="width:68px;height:40px;object-fit:cover;border-radius:3px;border:1px solid #d4cfc3;display:block;">';
 			} else {
 				echo '<span class="pxv-tag">—</span>';
 			}
@@ -347,14 +433,32 @@ class PXV_CPT {
 			echo '<span class="pxv-tag">' . esc_html( (string) get_post_meta( $post_id, '_pxv_slot', true ) ) . '</span>';
 		} elseif ( 'pxv_kind' === $col ) {
 			$kind = (string) get_post_meta( $post_id, '_pxv_kind', true );
-			echo esc_html( 'code' === $kind ? 'Tag externa' : 'Imagem' );
+			echo esc_html( 'code' === $kind ? __( 'Tag externa', 'paradoxo-vitrine' ) : __( 'Imagem', 'paradoxo-vitrine' ) );
 		} elseif ( 'pxv_status' === $col ) {
 			$active = (string) get_post_meta( $post_id, '_pxv_active', true );
-			echo '1' === $active ? '<span class="pxv-tag pxv-tag--ok">Ativa</span>' : '<span class="pxv-tag pxv-tag--warn">Pausada</span>';
+			echo '1' === $active
+				? '<span class="pxv-tag pxv-tag--ok">' . esc_html__( 'Ativa', 'paradoxo-vitrine' ) . '</span>'
+				: '<span class="pxv-tag pxv-tag--warn">' . esc_html__( 'Pausada', 'paradoxo-vitrine' ) . '</span>';
+		} elseif ( 'pxv_stats' === $col ) {
+			global $wpdb;
+			$table = PXV_Metrics::table_name();
+			$start = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -29 days' ) );
+			$row   = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT COALESCE(SUM(impressions),0) AS imp, COALESCE(SUM(clicks),0) AS clk FROM {$table} WHERE item_id = %d AND date >= %s",
+					$post_id,
+					$start
+				),
+				ARRAY_A
+			);
+			$imp   = (int) ( $row['imp'] ?? 0 );
+			$clk   = (int) ( $row['clk'] ?? 0 );
+			$url   = admin_url( 'edit.php?post_type=' . self::POST_TYPE . '&page=pxv-reports&item_id=' . $post_id );
+			echo '<a href="' . esc_url( $url ) . '"><strong>' . esc_html( number_format_i18n( $imp ) ) . '</strong> / ' . esc_html( number_format_i18n( $clk ) ) . '</a>';
 		} elseif ( 'pxv_dates' === $col ) {
 			$s = (string) get_post_meta( $post_id, '_pxv_start_date', true );
 			$e = (string) get_post_meta( $post_id, '_pxv_end_date', true );
-			echo esc_html( ( $s || $e ) ? ( $s ?: '∞' ) . ' → ' . ( $e ?: '∞' ) : 'Contínuo' );
+			echo esc_html( ( $s || $e ) ? ( $s ?: '∞' ) . ' → ' . ( $e ?: '∞' ) : __( 'Contínuo', 'paradoxo-vitrine' ) );
 		}
 	}
 }

@@ -1,4 +1,4 @@
-/* Paradoxo Vitrine — Identidade Paradoxo Design 0.1.0 (Carvão, Papel, Vermelho) */
+/* Paradoxo Vitrine — Identidade Paradoxo Labs (encapsulado estritamente em telas do plugin) */
 
 @font-face {
 	font-family: "Syne";
@@ -16,7 +16,8 @@
 	src: url("../fonts/space-mono-400.ttf") format("truetype");
 }
 
-:root {
+body.post-type-pxv_item,
+.pxv-dash {
 	--pxv-charcoal: #111112;
 	--pxv-panel: #19191b;
 	--pxv-paper: #f3f0e9;
@@ -24,30 +25,31 @@
 	--pxv-action: #c71020;
 	--pxv-action-hover: #a50d1a;
 	--pxv-surface: #ffffff;
-	--pxv-line: #dad6cc;
-	--pxv-line-soft: #e9e5dc;
+	--pxv-line: #d4cfc3;
+	--pxv-line-soft: #e6e1d6;
 	--pxv-ink: #19191b;
-	--pxv-muted: #62625e;
-	--pxv-ok: #17613d;
-	--pxv-ok-bg: #e9f5ed;
-	--pxv-warn: #805b0e;
-	--pxv-warn-bg: #fff5df;
-	--pxv-err: #b42333;
-	--pxv-err-bg: #fff1f1;
+	--pxv-muted: #52524e;
+	--pxv-ok: #145335;
+	--pxv-ok-bg: #e6f4ec;
+	--pxv-warn: #6e4e0a;
+	--pxv-warn-bg: #fff4da;
+	--pxv-err: #9e1c2b;
+	--pxv-err-bg: #fdecef;
 	--pxv-font-brand: "Space Mono", "Courier New", monospace;
 	--pxv-font-head: "Syne", Arial, Helvetica, sans-serif;
 	--pxv-font-body: Arial, Helvetica, sans-serif;
 	--pxv-radius: 6px;
 }
 
-/* Fundo operacional Papel nas telas do plugin */
+/* Fundo operacional Papel somente nas telas do plugin */
 body.post-type-pxv_item #wpcontent,
 body.post-type-pxv_item #wpbody-content {
 	background: var(--pxv-paper);
 }
 
-/* Cabeçalho institucional sólido Carvão */
-.pxv-brand-bar {
+/* Cabeçalho institucional sólido Carvão — respiro abaixo de "Opções de tela" */
+body.post-type-pxv_item .pxv-brand-bar,
+.pxv-dash .pxv-brand-bar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -58,31 +60,40 @@ body.post-type-pxv_item #wpbody-content {
 	color: var(--pxv-paper);
 	border-radius: var(--pxv-radius);
 	border-bottom: 3px solid var(--pxv-accent);
-	margin: 18px 20px 18px 0;
+	margin: 44px 20px 18px 0;
+	clear: both;
 }
 
-.pxv-lockup {
+.pxv-dash .pxv-brand-bar {
+	margin: 18px 0 18px 0;
+}
+
+body.post-type-pxv_item .pxv-lockup,
+.pxv-dash .pxv-lockup {
 	display: flex;
 	align-items: baseline;
 	gap: 12px;
 	flex-wrap: wrap;
 }
 
-.pxv-endorsement {
+body.post-type-pxv_item .pxv-endorsement,
+.pxv-dash .pxv-endorsement {
 	font-family: var(--pxv-font-brand);
 	font-weight: 400;
 	font-size: 12px;
 	letter-spacing: 0.17em;
 	text-transform: uppercase;
-	color: #d6d3cb;
+	color: #e4e1d9;
 }
 
-.pxv-sep {
-	color: #4f4f4b;
+body.post-type-pxv_item .pxv-sep,
+.pxv-dash .pxv-sep {
+	color: #6f6f6a;
 	font-family: var(--pxv-font-brand);
 }
 
-.pxv-wordmark {
+body.post-type-pxv_item .pxv-wordmark,
+.pxv-dash .pxv-wordmark {
 	font-family: var(--pxv-font-head);
 	font-weight: 700;
 	font-size: 24px;
@@ -91,55 +102,67 @@ body.post-type-pxv_item #wpbody-content {
 	letter-spacing: -0.02em;
 }
 
-.pxv-wordmark-dot {
+body.post-type-pxv_item .pxv-wordmark-dot,
+.pxv-dash .pxv-wordmark-dot {
 	color: var(--pxv-accent);
 }
 
-.pxv-brand-sub {
+body.post-type-pxv_item .pxv-brand-sub,
+.pxv-dash .pxv-brand-sub {
 	margin: 6px 0 0;
 	font-family: var(--pxv-font-body);
 	font-size: 13px;
-	color: #b7b6b4;
+	color: #c9c7c0;
 }
 
-.pxv-bar-actions {
+body.post-type-pxv_item .pxv-bar-actions,
+.pxv-dash .pxv-bar-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
 
-/* Pills de período */
-.pxv-pill-group {
+/* Pills de período (sans-serif neutra legível) */
+.pxv-dash .pxv-pill-group {
 	display: inline-flex;
-	border: 1px solid #353538;
+	border: 1px solid #3c3c40;
 	border-radius: var(--pxv-radius);
 	padding: 2px;
 	gap: 2px;
 	background: var(--pxv-panel);
 }
 
-.pxv-pill {
-	padding: 6px 11px;
+.pxv-dash .pxv-pill {
+	padding: 6px 12px;
 	border-radius: 4px;
-	font-family: var(--pxv-font-brand);
-	font-size: 11px;
-	color: #d6d3cb;
+	font-family: var(--pxv-font-body);
+	font-size: 12px;
+	font-weight: 700;
+	color: #e4e1d9;
 	text-decoration: none;
 }
 
-.pxv-pill:hover {
+.pxv-dash .pxv-pill:hover {
 	color: #ffffff;
 	background: #2a2a2e;
 }
 
-.pxv-pill.is-active {
+.pxv-dash .pxv-pill.is-active {
 	background: var(--pxv-paper);
 	color: var(--pxv-charcoal);
 }
 
+.pxv-dash .pxv-pill:focus-visible,
+body.post-type-pxv_item .pxv-btn:focus-visible,
+.pxv-dash .pxv-btn:focus-visible {
+	outline: 2px solid var(--pxv-action);
+	outline-offset: 2px;
+}
+
 /* Botões oficiais */
-.pxv-btn {
+body.post-type-pxv_item .pxv-btn,
+.pxv-dash .pxv-btn {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -148,6 +171,7 @@ body.post-type-pxv_item #wpbody-content {
 	font-family: var(--pxv-font-body);
 	font-size: 13px;
 	font-weight: 700;
+	line-height: 1.2;
 	text-decoration: none;
 	border: 1px solid var(--pxv-line);
 	background: var(--pxv-surface);
@@ -155,40 +179,85 @@ body.post-type-pxv_item #wpbody-content {
 	cursor: pointer;
 }
 
-.pxv-btn:hover {
+body.post-type-pxv_item .pxv-btn:hover,
+.pxv-dash .pxv-btn:hover {
 	border-color: var(--pxv-charcoal);
 	color: var(--pxv-charcoal);
 }
 
-.pxv-btn--action {
+body.post-type-pxv_item .pxv-btn--action,
+.pxv-dash .pxv-btn--action {
 	background: var(--pxv-action);
 	border-color: var(--pxv-action);
 	color: #ffffff;
 }
 
-.pxv-btn--action:hover {
+body.post-type-pxv_item .pxv-btn--action:hover,
+.pxv-dash .pxv-btn--action:hover {
 	background: var(--pxv-action-hover);
 	border-color: var(--pxv-action-hover);
 	color: #ffffff;
 }
 
-.pxv-btn--dark-outline {
+body.post-type-pxv_item .pxv-btn--dark-outline,
+.pxv-dash .pxv-btn--dark-outline {
 	background: transparent;
-	border-color: #4f4f4b;
+	border-color: #6b6b66;
 	color: var(--pxv-paper);
 }
 
-.pxv-btn--dark-outline:hover {
-	border-color: var(--pxv-paper);
+body.post-type-pxv_item .pxv-btn--dark-outline:hover,
+.pxv-dash .pxv-btn--dark-outline:hover {
+	border-color: #ffffff;
 	color: #ffffff;
 }
 
-.pxv-btn--sm {
+body.post-type-pxv_item .pxv-btn--sm,
+.pxv-dash .pxv-btn--sm {
 	padding: 5px 10px;
 	font-size: 12px;
 }
 
-/* Container principal */
+/* Botão Publicar / Atualizar harmonizado com a paleta Paradoxo */
+body.post-type-pxv_item #publish,
+body.post-type-pxv_item #search-submit {
+	background: var(--pxv-action);
+	border-color: var(--pxv-action);
+	color: #ffffff;
+	font-weight: 700;
+	border-radius: var(--pxv-radius);
+	text-shadow: none;
+	box-shadow: none;
+}
+
+body.post-type-pxv_item #publish:hover,
+body.post-type-pxv_item #search-submit:hover,
+body.post-type-pxv_item #publish:focus,
+body.post-type-pxv_item #search-submit:focus {
+	background: var(--pxv-action-hover);
+	border-color: var(--pxv-action-hover);
+	color: #ffffff;
+}
+
+/* Ocultar botão nativo duplicado "+ Nova campanha" na listagem */
+body.post-type-pxv_item.edit-php .page-title-action {
+	display: none;
+}
+
+/* Selects com chevron (affordance clara) */
+body.post-type-pxv_item .pxv-field select,
+.pxv-dash .pxv-filterbar select {
+	-webkit-appearance: none;
+	appearance: none;
+	padding-right: 34px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2319191b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 11px center;
+	background-size: 12px;
+	cursor: pointer;
+}
+
+/* Container Relatórios */
 .pxv-dash {
 	max-width: 1220px;
 	margin: 0 20px 40px 0;
@@ -196,11 +265,7 @@ body.post-type-pxv_item #wpbody-content {
 	color: var(--pxv-ink);
 }
 
-.pxv-dash .pxv-brand-bar {
-	margin-inline: 0;
-}
-
-.pxv-filterbar {
+.pxv-dash .pxv-filterbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -212,24 +277,24 @@ body.post-type-pxv_item #wpbody-content {
 	margin-bottom: 16px;
 }
 
-.pxv-filterbar select {
+.pxv-dash .pxv-filterbar select {
 	border: 1px solid var(--pxv-line);
 	border-radius: var(--pxv-radius);
-	padding: 6px 10px;
+	padding: 7px 34px 7px 11px;
 	font-size: 13px;
-	background: var(--pxv-paper);
+	background-color: var(--pxv-paper);
 	color: var(--pxv-ink);
 }
 
-/* KPIs sóbrios */
-.pxv-kpis {
+/* KPIs */
+.pxv-dash .pxv-kpis {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 	gap: 14px;
 	margin-bottom: 16px;
 }
 
-.pxv-kpi {
+.pxv-dash .pxv-kpi {
 	background: var(--pxv-surface);
 	border: 1px solid var(--pxv-line);
 	border-top: 3px solid var(--pxv-charcoal);
@@ -237,23 +302,24 @@ body.post-type-pxv_item #wpbody-content {
 	padding: 16px 18px;
 }
 
-.pxv-kpi--accent {
+.pxv-dash .pxv-kpi--accent {
 	border-top-color: var(--pxv-action);
 }
 
-.pxv-kpi--ok {
+.pxv-dash .pxv-kpi--ok {
 	border-top-color: var(--pxv-ok);
 }
 
-.pxv-kpi-label {
-	font-family: var(--pxv-font-brand);
+.pxv-dash .pxv-kpi-label {
+	font-family: var(--pxv-font-body);
 	font-size: 11px;
+	font-weight: 700;
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	color: var(--pxv-muted);
 }
 
-.pxv-kpi-val {
+.pxv-dash .pxv-kpi-val {
 	margin-top: 8px;
 	font-family: var(--pxv-font-head);
 	font-weight: 700;
@@ -262,14 +328,14 @@ body.post-type-pxv_item #wpbody-content {
 	color: var(--pxv-charcoal);
 }
 
-.pxv-kpi-sub {
+.pxv-dash .pxv-kpi-sub {
 	margin-top: 6px;
 	font-size: 12px;
 	color: var(--pxv-muted);
 }
 
 /* Grid & Cards */
-.pxv-grid-2 {
+.pxv-dash .pxv-grid-2 {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 	gap: 16px;
@@ -277,19 +343,19 @@ body.post-type-pxv_item #wpbody-content {
 }
 
 @media (max-width: 960px) {
-	.pxv-grid-2 {
+	.pxv-dash .pxv-grid-2 {
 		grid-template-columns: 1fr;
 	}
 }
 
-.pxv-card {
+.pxv-dash .pxv-card {
 	background: var(--pxv-surface);
 	border: 1px solid var(--pxv-line);
 	border-radius: var(--pxv-radius);
 	padding: 18px 20px;
 }
 
-.pxv-card-head {
+.pxv-dash .pxv-card-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -299,7 +365,7 @@ body.post-type-pxv_item #wpbody-content {
 	border-bottom: 1px solid var(--pxv-line-soft);
 }
 
-.pxv-card h2 {
+.pxv-dash .pxv-card h2 {
 	margin: 0;
 	font-family: var(--pxv-font-head);
 	font-size: 16px;
@@ -307,15 +373,15 @@ body.post-type-pxv_item #wpbody-content {
 	color: var(--pxv-charcoal);
 }
 
-.pxv-legend {
+.pxv-dash .pxv-legend {
 	display: flex;
 	gap: 12px;
-	font-family: var(--pxv-font-brand);
-	font-size: 11px;
+	font-family: var(--pxv-font-body);
+	font-size: 12px;
 	color: var(--pxv-muted);
 }
 
-.pxv-dot {
+.pxv-dash .pxv-dot {
 	display: inline-block;
 	width: 9px;
 	height: 9px;
@@ -323,19 +389,19 @@ body.post-type-pxv_item #wpbody-content {
 	vertical-align: middle;
 }
 
-.pxv-chart-wrap {
+.pxv-dash .pxv-chart-wrap {
 	width: 100%;
 	overflow-x: auto;
 }
 
-.pxv-chart-wrap svg {
+.pxv-dash .pxv-chart-wrap svg {
 	display: block;
 	width: 100%;
-	height: 190px;
+	height: 200px;
 }
 
 /* Split bar */
-.pxv-split-row {
+.pxv-dash .pxv-split-row {
 	display: flex;
 	justify-content: space-between;
 	font-size: 13px;
@@ -343,7 +409,7 @@ body.post-type-pxv_item #wpbody-content {
 	margin-bottom: 5px;
 }
 
-.pxv-split-bar {
+.pxv-dash .pxv-split-bar {
 	display: flex;
 	height: 10px;
 	border-radius: 3px;
@@ -352,21 +418,21 @@ body.post-type-pxv_item #wpbody-content {
 	margin: 8px 0 14px;
 }
 
-.pxv-split-seg--desk {
+.pxv-dash .pxv-split-seg--desk {
 	background: var(--pxv-charcoal);
 }
 
-.pxv-split-seg--mob {
+.pxv-dash .pxv-split-seg--mob {
 	background: var(--pxv-action);
 }
 
 /* Insights */
-.pxv-insights {
+.pxv-dash .pxv-insights {
 	display: grid;
 	gap: 8px;
 }
 
-.pxv-insight {
+.pxv-dash .pxv-insight {
 	padding: 10px 12px;
 	border-radius: 4px;
 	border-left: 3px solid var(--pxv-charcoal);
@@ -376,88 +442,94 @@ body.post-type-pxv_item #wpbody-content {
 	color: var(--pxv-ink);
 }
 
-.pxv-insight--good {
+.pxv-dash .pxv-insight--good {
 	border-left-color: var(--pxv-ok);
 	background: var(--pxv-ok-bg);
 	color: var(--pxv-ok);
 }
 
-.pxv-insight--warn {
+.pxv-dash .pxv-insight--warn {
 	border-left-color: var(--pxv-warn);
 	background: var(--pxv-warn-bg);
 	color: var(--pxv-warn);
 }
 
-/* Tabela e Badges */
-.pxv-table-wrap {
+/* Tabela & Badges */
+.pxv-dash .pxv-table-wrap {
 	overflow-x: auto;
 }
 
-.pxv-table {
+.pxv-dash .pxv-table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 13px;
 }
 
-.pxv-table th {
+.pxv-dash .pxv-table th {
 	text-align: left;
 	padding: 10px 12px;
-	font-family: var(--pxv-font-brand);
-	font-size: 10.5px;
+	font-family: var(--pxv-font-body);
+	font-size: 11px;
+	font-weight: 700;
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	color: var(--pxv-muted);
 	border-bottom: 1px solid var(--pxv-line);
 	background: var(--pxv-paper);
 }
 
-.pxv-table td {
+.pxv-dash .pxv-table td {
 	padding: 11px 12px;
 	border-bottom: 1px solid var(--pxv-line-soft);
 	vertical-align: middle;
 }
 
-.pxv-table tbody tr:hover {
+.pxv-dash .pxv-table tbody tr:hover {
 	background: #faf9f6;
 }
 
-.pxv-tag {
+body.post-type-pxv_item .pxv-tag,
+.pxv-dash .pxv-tag {
 	display: inline-block;
 	padding: 3px 8px;
 	border-radius: 3px;
-	font-family: var(--pxv-font-brand);
-	font-size: 10.5px;
+	font-family: var(--pxv-font-body);
+	font-size: 11px;
+	font-weight: 700;
 	background: var(--pxv-paper);
 	color: var(--pxv-ink);
 	border: 1px solid var(--pxv-line);
 }
 
-.pxv-tag--ok {
+body.post-type-pxv_item .pxv-tag--ok,
+.pxv-dash .pxv-tag--ok {
 	background: var(--pxv-ok-bg);
 	color: var(--pxv-ok);
-	border-color: #b7dec6;
+	border-color: #a8d4b9;
 }
 
-.pxv-tag--warn {
+body.post-type-pxv_item .pxv-tag--warn,
+.pxv-dash .pxv-tag--warn {
 	background: var(--pxv-warn-bg);
 	color: var(--pxv-warn);
-	border-color: #e9d29a;
+	border-color: #e2c67e;
 }
 
-.pxv-tag--err {
+body.post-type-pxv_item .pxv-tag--err,
+.pxv-dash .pxv-tag--err {
 	background: var(--pxv-err-bg);
 	color: var(--pxv-err);
-	border-color: #e5b8be;
+	border-color: #e2aab1;
 }
 
-.pxv-empty {
+.pxv-dash .pxv-empty {
 	padding: 28px 16px;
 	text-align: center;
 	color: var(--pxv-muted);
 }
 
 /* =========================================================
- * CRUD / Tela de edição (`post.php`, `post-new.php`) e Listagem (`edit.php`)
+ * Listagem CRUD (`WP_List_Table`)
  * ========================================================= */
 body.post-type-pxv_item .wp-list-table {
 	border: 1px solid var(--pxv-line);
@@ -469,10 +541,11 @@ body.post-type-pxv_item .wp-list-table {
 body.post-type-pxv_item .wp-list-table thead th {
 	background: var(--pxv-charcoal);
 	color: var(--pxv-paper);
-	font-family: var(--pxv-font-brand);
+	font-family: var(--pxv-font-body);
 	font-size: 11px;
+	font-weight: 700;
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	border-bottom: 2px solid var(--pxv-accent);
 }
 
@@ -480,14 +553,13 @@ body.post-type-pxv_item .wp-list-table thead th a {
 	color: var(--pxv-paper);
 }
 
-body.post-type-pxv_item .page-title-action {
-	background: var(--pxv-action) !important;
-	border-color: var(--pxv-action) !important;
-	color: #ffffff !important;
-	border-radius: var(--pxv-radius) !important;
-	font-weight: 700 !important;
+body.post-type-pxv_item .wp-list-table tfoot {
+	display: none;
 }
 
+/* =========================================================
+ * Tela de edição (`post.php`, `post-new.php`)
+ * ========================================================= */
 body.post-type-pxv_item #pxv_settings {
 	border: 1px solid var(--pxv-line);
 	border-top: 3px solid var(--pxv-charcoal);
@@ -506,60 +578,65 @@ body.post-type-pxv_item #pxv_settings .postbox-header h2 {
 	color: var(--pxv-charcoal);
 }
 
-.pxv-form-grid {
+body.post-type-pxv_item .pxv-form-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
-	padding: 6px 0;
+	padding: 8px 0;
 }
 
 @media (max-width: 782px) {
-	.pxv-form-grid {
+	body.post-type-pxv_item .pxv-form-grid {
 		grid-template-columns: 1fr;
 	}
 }
 
-.pxv-field {
+body.post-type-pxv_item .pxv-field {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
 }
 
-.pxv-field--full {
+body.post-type-pxv_item .pxv-field--full {
 	grid-column: 1 / -1;
 }
 
-.pxv-field label {
-	font-family: var(--pxv-font-brand);
-	font-size: 11px;
+body.post-type-pxv_item .pxv-field > label,
+body.post-type-pxv_item .pxv-field-label {
+	font-family: var(--pxv-font-body);
+	font-size: 11.5px;
+	font-weight: 700;
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	color: var(--pxv-muted);
 }
 
-.pxv-field input[type="text"],
-.pxv-field input[type="url"],
-.pxv-field input[type="date"],
-.pxv-field select,
-.pxv-field textarea {
+body.post-type-pxv_item .pxv-field input[type="text"],
+body.post-type-pxv_item .pxv-field input[type="url"],
+body.post-type-pxv_item .pxv-field input[type="date"],
+body.post-type-pxv_item .pxv-field select,
+body.post-type-pxv_item .pxv-field textarea {
 	width: 100%;
 	padding: 9px 11px;
 	border: 1px solid var(--pxv-line);
 	border-radius: var(--pxv-radius);
-	background: #faf9f6;
+	background-color: #faf9f6;
 	color: var(--pxv-ink);
+	font-family: var(--pxv-font-body);
 	font-size: 14px;
 }
 
-.pxv-field input:focus,
-.pxv-field select:focus,
-.pxv-field textarea:focus {
+body.post-type-pxv_item .pxv-field input:focus,
+body.post-type-pxv_item .pxv-field select:focus,
+body.post-type-pxv_item .pxv-field textarea:focus {
 	outline: none;
 	border-color: var(--pxv-action);
-	background: #ffffff;
+	background-color: #ffffff;
+	box-shadow: 0 0 0 2px rgba(199, 16, 32, 0.14);
 }
 
-.pxv-seg {
+/* Toggles segmentados em sans-serif neutra + foco acessível por teclado */
+body.post-type-pxv_item .pxv-seg {
 	display: inline-flex;
 	border: 1px solid var(--pxv-line);
 	border-radius: var(--pxv-radius);
@@ -567,15 +644,17 @@ body.post-type-pxv_item #pxv_settings .postbox-header h2 {
 	width: fit-content;
 }
 
-.pxv-seg input {
+body.post-type-pxv_item .pxv-seg input {
 	position: absolute;
 	opacity: 0;
-	pointer-events: none;
+	width: 1px;
+	height: 1px;
 }
 
-.pxv-seg span {
+body.post-type-pxv_item .pxv-seg span {
 	display: block;
 	padding: 8px 14px;
+	font-family: var(--pxv-font-body);
 	font-size: 13px;
 	font-weight: 700;
 	cursor: pointer;
@@ -583,18 +662,31 @@ body.post-type-pxv_item #pxv_settings .postbox-header h2 {
 	color: var(--pxv-muted);
 }
 
-.pxv-seg input:checked + span {
+body.post-type-pxv_item .pxv-seg input:checked + span {
 	background: var(--pxv-charcoal);
 	color: #ffffff;
 }
 
-.pxv-input-row {
+body.post-type-pxv_item .pxv-seg input:focus-visible + span {
+	outline: 2px solid var(--pxv-action);
+	outline-offset: -2px;
+}
+
+body.post-type-pxv_item .pxv-input-row {
 	display: flex;
 	gap: 8px;
 	align-items: center;
 }
 
-.pxv-preview-box {
+body.post-type-pxv_item .pxv-shortcode-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 2px;
+}
+
+body.post-type-pxv_item .pxv-preview-box {
 	margin-top: 8px;
 	padding: 14px;
 	border: 1px dashed var(--pxv-line);
@@ -603,7 +695,7 @@ body.post-type-pxv_item #pxv_settings .postbox-header h2 {
 	text-align: center;
 }
 
-.pxv-preview-box img {
+body.post-type-pxv_item .pxv-preview-box img {
 	max-height: 180px;
 	max-width: 100%;
 	height: auto;
@@ -611,19 +703,37 @@ body.post-type-pxv_item #pxv_settings .postbox-header h2 {
 	border-radius: 3px;
 }
 
-.pxv-divider {
+body.post-type-pxv_item .pxv-preview-meta {
+	margin-top: 8px;
+	font-size: 12px;
+	font-family: var(--pxv-font-brand);
+	color: var(--pxv-muted);
+}
+
+body.post-type-pxv_item .pxv-divider {
 	grid-column: 1 / -1;
 	height: 1px;
 	background: var(--pxv-line-soft);
 	margin: 4px 0;
 }
 
-.pxv-help {
+body.post-type-pxv_item .pxv-help {
 	font-size: 12px;
 	color: var(--pxv-muted);
 	margin: 0;
+	line-height: 1.45;
 }
 
-.pxv-is-hidden {
+body.post-type-pxv_item .pxv-status-note {
+	grid-column: 1 / -1;
+	padding: 9px 12px;
+	border-radius: 4px;
+	background: var(--pxv-paper);
+	border-left: 3px solid var(--pxv-charcoal);
+	font-size: 12.5px;
+	color: var(--pxv-ink);
+}
+
+body.post-type-pxv_item .pxv-is-hidden {
 	display: none !important;
 }

@@ -145,24 +145,28 @@ class PXV_Admin {
 			$max = max( $max, (int) $d['impressions'], (int) $d['viewable'] );
 		}
 		$w     = 720;
-		$h     = 175;
+		$h     = 190;
+		$pad_l = 42;
 		$pad_b = 26;
-		$pad_t = 12;
+		$pad_t = 14;
+		$pw    = $w - $pad_l - 8;
 		$plot  = $h - $pad_b - $pad_t;
 		$n     = count( $daily );
-		$gap   = $w / max( 1, $n );
+		$gap   = $pw / max( 1, $n );
 		$bw    = max( 6, min( 26, ( $gap * 0.36 ) ) );
 
-		$svg = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Impressões e visualizações reais por dia">';
+		$svg = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="' . esc_attr__( 'Impressões e visualizações reais por dia', 'paradoxo-vitrine' ) . '">';
 		for ( $i = 0; $i <= 3; $i++ ) {
-			$y = $pad_t + ( $plot / 3 ) * $i;
-			$svg .= '<line x1="0" y1="' . round( $y, 1 ) . '" x2="' . $w . '" y2="' . round( $y, 1 ) . '" stroke="#e9e5dc" stroke-width="1"/>';
+			$y   = $pad_t + ( $plot / 3 ) * $i;
+			$val = (int) round( $max - ( $max / 3 ) * $i );
+			$svg .= '<line x1="' . $pad_l . '" y1="' . round( $y, 1 ) . '" x2="' . $w . '" y2="' . round( $y, 1 ) . '" stroke="#e6e1d6" stroke-width="1"/>';
+			$svg .= '<text x="' . ( $pad_l - 8 ) . '" y="' . round( $y + 4, 1 ) . '" text-anchor="end" font-size="10" fill="#52524e">' . esc_html( number_format_i18n( $val ) ) . '</text>';
 		}
 		foreach ( $daily as $idx => $d ) {
 			$imp = (int) $d['impressions'];
 			$vw  = (int) $d['viewable'];
 			$clk = (int) $d['clicks'];
-			$cx  = $gap * $idx + $gap / 2;
+			$cx  = $pad_l + $gap * $idx + $gap / 2;
 
 			$h1 = max( 2, ( $imp / $max ) * $plot );
 			$h2 = max( 2, ( $vw / $max ) * $plot );
@@ -175,7 +179,7 @@ class PXV_Admin {
 			$svg .= '<rect x="' . round( $cx + 1, 1 ) . '" y="' . round( $y2, 1 ) . '" width="' . round( $bw, 1 ) . '" height="' . round( $h2, 1 ) . '" rx="2" fill="#c71020"/>';
 			if ( $n <= 14 || 0 === $idx || $idx === $n - 1 || 0 === $idx % (int) ceil( $n / 7 ) ) {
 				$lbl = substr( (string) $d['date'], 5 );
-				$svg .= '<text x="' . round( $cx, 1 ) . '" y="' . ( $h - 6 ) . '" text-anchor="middle" font-size="10" fill="#62625e">' . esc_html( $lbl ) . '</text>';
+				$svg .= '<text x="' . round( $cx, 1 ) . '" y="' . ( $h - 6 ) . '" text-anchor="middle" font-size="10" fill="#52524e">' . esc_html( $lbl ) . '</text>';
 			}
 			$svg .= '</g>';
 		}
@@ -480,8 +484,13 @@ class PXV_Admin {
 										<td><?php echo esc_html( number_format_i18n( $clk ) ); ?></td>
 										<td><strong><?php echo esc_html( number_format_i18n( $ctr, 2 ) ); ?>%</strong></td>
 										<td>
-											<?php if ( $share ) : ?>
-												<button type="button" class="pxv-btn pxv-btn--sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $share ) ); ?>);this.textContent='Copiado';var b=this;setTimeout(function(){b.textContent='Copiar link';},1800);">Copiar link</button>
+											<?php if ( class_exists( 'PXV_Share' ) && PXV_Share::is_enabled( $iid ) ) : ?>
+												<button type="button" class="pxv-btn pxv-btn--sm" title="<?php esc_attr_e( 'Copia o link público somente leitura para envio ao anunciante', 'paradoxo-vitrine' ); ?>" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $share ) ); ?>);this.textContent='<?php echo esc_js( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>';var b=this;setTimeout(function(){b.textContent='<?php echo esc_js( __( 'Link público', 'paradoxo-vitrine' ) ); ?>';},1800);">
+													<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+													<?php esc_html_e( 'Link público', 'paradoxo-vitrine' ); ?>
+												</button>
+											<?php else : ?>
+												<span class="pxv-tag" title="<?php esc_attr_e( 'Ative o link compartilhável dentro da edição da campanha', 'paradoxo-vitrine' ); ?>"><?php esc_html_e( 'Desativado', 'paradoxo-vitrine' ); ?></span>
 											<?php endif; ?>
 										</td>
 									</tr>
