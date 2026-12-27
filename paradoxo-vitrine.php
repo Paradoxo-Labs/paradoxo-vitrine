@@ -3,7 +3,7 @@
  * Plugin Name: Paradoxo Vitrine
  * Plugin URI: https://github.com/Paradoxo-Labs/paradoxo-vitrine
  * Description: Gerenciamento leve, gratuito e open-source de espaços patrocinados, banners próprios e tags de mídia — compatível com cache e focado em performance.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: Paradoxo Labs
@@ -17,12 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PXV_VERSION', '1.3.0' );
+define( 'PXV_VERSION', '1.4.0' );
 define( 'PXV_PLUGIN_FILE', __FILE__ );
 define( 'PXV_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PXV_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PXV_PLUGIN_DIR . 'includes/class-pxv-cpt.php';
+require_once PXV_PLUGIN_DIR . 'includes/class-pxv-slots.php';
 require_once PXV_PLUGIN_DIR . 'includes/class-pxv-render.php';
 require_once PXV_PLUGIN_DIR . 'includes/class-pxv-metrics.php';
 require_once PXV_PLUGIN_DIR . 'includes/class-pxv-admin.php';
@@ -36,6 +37,7 @@ register_activation_hook( __FILE__, array( 'PXV_Metrics', 'install_table' ) );
 function pxv_init(): void {
 	load_plugin_textdomain( 'paradoxo-vitrine', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	PXV_CPT::init();
+	PXV_Slots::init();
 	PXV_Render::init();
 	PXV_Metrics::init();
 	PXV_Share::init();

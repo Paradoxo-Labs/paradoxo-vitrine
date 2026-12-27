@@ -31,7 +31,7 @@ class PXV_Admin {
 
 	public static function enqueue_assets( string $hook ): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		$is_pxv = ( false !== strpos( $hook, 'pxv-reports' ) ) || ( $screen && PXV_CPT::POST_TYPE === $screen->post_type );
+		$is_pxv = ( false !== strpos( $hook, 'pxv-reports' ) ) || ( false !== strpos( $hook, 'pxv-slots' ) ) || ( $screen && PXV_CPT::POST_TYPE === $screen->post_type );
 		if ( ! $is_pxv ) {
 			return;
 		}
