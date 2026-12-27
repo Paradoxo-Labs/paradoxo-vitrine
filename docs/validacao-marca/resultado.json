@@ -1,0 +1,117 @@
+{
+  "wordpress": "7.2",
+  "php": "8.3 (official WordPress container)",
+  "plugin": "1.5.1",
+  "brand": "1.0.0",
+  "browser": "159.0.8154.113",
+  "scope": "Real isolated WordPress installation with synthetic data. No production site accessed.",
+  "checks": [
+    {
+      "page": "campanhas",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "editar",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "nova",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "espacos",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "relatorios",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "publico",
+      "viewport": "desktop",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/vitrine-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "campanhas",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "editar",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "nova",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "espacos",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "relatorios",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "publico",
+      "viewport": "mobile",
+      "status": 200,
+      "logo_loaded": true,
+      "responsive_source": "svg/simbolo-escura.svg?ver=1.0.0",
+      "root_overflow": false
+    },
+    {
+      "page": "publico",
+      "viewport": "print",
+      "monochrome_source": true,
+      "print_button_hidden": true
+    },
+    {
+      "page": "dashboard",
+      "brand_css_absent": true
+    }
+  ],
+  "javascript_errors": []
+}

@@ -1,0 +1,63 @@
+/* Paradoxo Vitrine 1.0.0 — fontes do logo convertidas em curvas oficiais. */
+.pxv-brand-identity {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 100%;
+	min-width: 0;
+	color: #f3f0e9;
+}
+
+.pxv-brand-identity picture {
+	display: block;
+	min-width: 0;
+}
+
+.pxv-brand-identity .pxv-brand-logo {
+	display: block;
+	width: 320px;
+	max-width: 100%;
+	height: auto;
+}
+
+.pxv-brand-compact-label {
+	display: none;
+	font-family: "Syne", Arial, Helvetica, sans-serif;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+/* Ícone de menu: desenho de 16 px exibido em sua grade física de referência. */
+#adminmenu .menu-icon-pxv_item .wp-menu-image img {
+	width: 16px;
+	height: 16px;
+	padding-top: 9px;
+	opacity: 1;
+}
+
+@media screen and (max-width: 480px) {
+	.pxv-brand-identity .pxv-brand-logo {
+		width: 60px;
+		height: 48px;
+	}
+
+	.pxv-brand-compact-label {
+		display: block;
+	}
+}
+
+@media print {
+	.pxv-brand-identity {
+		color: #111112;
+	}
+
+	.pxv-brand-identity .pxv-brand-logo {
+		width: 300px;
+		height: auto;
+	}
+
+	.pxv-brand-compact-label {
+		display: none;
+	}
+}

@@ -140,15 +140,14 @@ class PXV_Share {
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<meta name="robots" content="noindex, nofollow">
 			<title>Relatório — <?php echo esc_html( get_the_title( $item_id ) ); ?></title>
+			<link rel="stylesheet" href="<?php echo esc_url( PXV_Brand::stylesheet_url() ); ?>">
+			<?php PXV_Brand::render_report_icons(); ?>
 			<style>
 				@font-face{font-family:"Syne";font-weight:700;font-display:swap;src:url("<?php echo esc_url( $font_url . 'syne-700.ttf' ); ?>") format("truetype")}
 				@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url("<?php echo esc_url( $font_url . 'space-mono-400.ttf' ); ?>") format("truetype")}
 				body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:#f3f0e9;color:#19191b}
 				.wrap{max-width:900px;margin:0 auto}
 				.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#111112;color:#f3f0e9;padding:18px 22px;border-radius:6px;border-bottom:3px solid #ed2633;margin-bottom:16px}
-				.brand{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#d6d3cb}
-				.wm{font-family:"Syne",sans-serif;font-weight:700;font-size:22px;color:#fff}
-				.dot{color:#ed2633}
 				.btn{padding:7px 12px;border:1px solid #4f4f4b;border-radius:6px;background:transparent;color:#f3f0e9;font-size:12px;font-weight:700;cursor:pointer}
 				.card{background:#fff;border:1px solid #dad6cc;border-radius:6px;padding:20px;margin-bottom:16px}
 				h1{margin:0 0 4px;font-family:"Syne",sans-serif;font-size:1.45rem;color:#111112}
@@ -163,15 +162,13 @@ class PXV_Share {
 				th{padding:10px;background:#f3f0e9;border-bottom:1px solid #dad6cc;text-align:left;font-family:"Space Mono",monospace;font-size:10.5px;text-transform:uppercase;color:#62625e}
 				td{padding:10px;border-bottom:1px solid #e9e5dc}
 				.foot{text-align:center;font-size:.78rem;color:#62625e;margin-top:16px}
-				@media print{body{background:#fff;padding:0}.btn{display:none}}
+				@media print{body{background:#fff;padding:0}.btn{display:none}.bar{background:#fff;color:#111112;border-bottom-color:#111112}}
 			</style>
 		</head>
 		<body>
 			<div class="wrap">
 				<header class="bar">
-					<div>
-						<span class="brand">PARADOXO</span> &nbsp;<span style="color:#4f4f4b;">|</span>&nbsp; <span class="wm">vitrine<span class="dot">.</span></span>
-					</div>
+					<?php PXV_Brand::render_logo(); ?>
 					<button type="button" class="btn" onclick="window.print()">Imprimir / PDF</button>
 				</header>
 				<div class="card">

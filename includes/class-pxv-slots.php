@@ -313,11 +313,7 @@ class PXV_Slots {
 		<div class="pxv-dash">
 			<header class="pxv-brand-bar">
 				<div>
-					<div class="pxv-lockup">
-						<span class="pxv-endorsement">PARADOXO</span>
-						<span class="pxv-sep">|</span>
-						<span class="pxv-wordmark">vitrine<span class="pxv-wordmark-dot">.</span></span>
-					</div>
+					<?php PXV_Brand::render_logo(); ?>
 					<p class="pxv-brand-sub"><?php esc_html_e( 'Gerencie espaços reutilizáveis e inserção automática em qualquer tema WordPress.', 'paradoxo-vitrine' ); ?></p>
 				</div>
 				<div class="pxv-bar-actions">

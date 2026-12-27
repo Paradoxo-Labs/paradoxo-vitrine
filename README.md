@@ -1,10 +1,17 @@
 # Paradoxo Vitrine
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/png/vitrine-escura-800px.png">
+  <img src="assets/brand/png/vitrine-clara-800px.png" alt="Paradoxo Vitrine — 02A / Deslocamento" width="320">
+</picture>
+
 Plugin WordPress **open-source (GPL-2.0-or-later)** e **100% gratuito** desenvolvido pela **Paradoxo Labs** para gerenciamento leve de espaços patrocinados, banners próprios e tags de mídia de terceiros — **compatível com cache de página**, **reserva de espaço para reduzir saltos de layout (CLS)** e **métricas leves agregadas**.
 
-> **Versão atual:** `1.5.0` (desenvolvimento local validado em branch; ainda não submetido ao diretório `wordpress.org/plugins/`). Consulte o [PLANO.md](PLANO.md) para o roadmap e princípios.
+> **Versão atual:** `1.5.1` (marca 1.0.0 adotada; ainda não submetido ao diretório `wordpress.org/plugins/`). Consulte o [PLANO.md](PLANO.md) para o roadmap e princípios.
 
-## Recursos implementados (1.5.0)
+## Recursos implementados (1.5.1)
+
+- **Nova marca 02A — Deslocamento** no painel, menu e relatório público, com SVGs oficiais em curvas, redução para celular e monocromia na impressão. Proveniência, versão e validação em [docs/marca.md](docs/marca.md).
 
 - **CPT Vitrine** (`pxv_item`) no WP Admin para gerenciar campanhas sem editar código.
 - **Gerenciador de espaços (`Vitrine → Espaços`)**: 8 espaços padrão (`topo_1`, `topo_2`, `meio_1`, `meio_2`, `interno_1`, `interno_2`, `lateral_1`, `lateral_2`), criação/remoção de espaços personalizados, filtro `pxv_slots` e inserção automática opcional em matérias (`is_single()`).

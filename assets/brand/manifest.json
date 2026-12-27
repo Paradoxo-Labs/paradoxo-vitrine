@@ -1,0 +1,94 @@
+{
+  "brand": "Paradoxo Vitrine",
+  "brand_version": "1.0.0",
+  "direction": "02A — Deslocamento",
+  "source_repository": "https://github.com/Paradoxo-Labs/paradoxo-design",
+  "source_commit": "dae0c3767b49bccd38b1309b85ba66b6fe2508c6",
+  "guide": "https://github.com/Paradoxo-Labs/paradoxo-design/blob/dae0c3767b49bccd38b1309b85ba66b6fe2508c6/docs/produtos/vitrine.md",
+  "files": [
+    {
+      "path": "assets/brand/svg/vitrine-clara.svg",
+      "source_path": "brand/products/vitrine/svg/vitrine-clara.svg",
+      "sha256": "6e6d31a4770d233e53a97c84efd087c0b83ee1333c40e318904764a59e81150b",
+      "bytes": 4410
+    },
+    {
+      "path": "assets/brand/svg/vitrine-escura.svg",
+      "source_path": "brand/products/vitrine/svg/vitrine-escura.svg",
+      "sha256": "f2ab758d2ff95f0d0e27482206473e9645e531b1bc6266961e78d0e841b9125e",
+      "bytes": 4411
+    },
+    {
+      "path": "assets/brand/svg/vitrine-mono-preta.svg",
+      "source_path": "brand/products/vitrine/svg/vitrine-mono-preta.svg",
+      "sha256": "59606e73f181612b32d1aa42baddb803227ff6835a38d2ddbc3956e8d25344b0",
+      "bytes": 4415
+    },
+    {
+      "path": "assets/brand/svg/vitrine-mono-branca.svg",
+      "source_path": "brand/products/vitrine/svg/vitrine-mono-branca.svg",
+      "sha256": "ba0943b6104e9d4a9f9da8ef86fbf6827ecd1312262098e045d471e116665a59",
+      "bytes": 4416
+    },
+    {
+      "path": "assets/brand/svg/simbolo-clara.svg",
+      "source_path": "brand/products/vitrine/svg/simbolo-clara.svg",
+      "sha256": "c2ea2f31910cc24bd40d28ef3a36f98e45384b3e0984d875680aa5d173b0b0d9",
+      "bytes": 550
+    },
+    {
+      "path": "assets/brand/svg/simbolo-escura.svg",
+      "source_path": "brand/products/vitrine/svg/simbolo-escura.svg",
+      "sha256": "609ad12d3fab1a2e4e31b1f62c39463c495d7cac94417dfc8615465bf320e357",
+      "bytes": 551
+    },
+    {
+      "path": "assets/brand/png/vitrine-clara-800px.png",
+      "source_path": "brand/products/vitrine/png/vitrine-clara-800px.png",
+      "sha256": "7446d894ba6d9797e35fb0f80828022976529c99ac43477f7fb50c850d009cc6",
+      "bytes": 8957
+    },
+    {
+      "path": "assets/brand/png/vitrine-escura-800px.png",
+      "source_path": "brand/products/vitrine/png/vitrine-escura-800px.png",
+      "sha256": "06dab045f73250872a1300444a1de3db0e75b5955d6a72497f61c1fe5aa48da1",
+      "bytes": 9159
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-16.png",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-16.png",
+      "sha256": "dfc505c95f241173704a01a257c175dfbacecf658f2f239932a0d8dfdc48174b",
+      "bytes": 150
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-16.svg",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-16.svg",
+      "sha256": "8810b5520e8f50d50e6d75d9e519644e3a4b6426e0554fb3c153e1039fde3217",
+      "bytes": 557
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-32.png",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-32.png",
+      "sha256": "4ade541c19f326af6191c9f70c939d1e0c944f89d278c0dc60c0bc00b81ebf84",
+      "bytes": 164
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-32.svg",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-32.svg",
+      "sha256": "0b0bc22de3eca474b83b065ed05455bde66505cd603223526bf34ad3f0e5aafc",
+      "bytes": 561
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-48.png",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-48.png",
+      "sha256": "5f2af132eb7ed336a5ee965cdf91a8f11b7094b9e89cc433dd3d5750ecac852e",
+      "bytes": 198
+    },
+    {
+      "path": "assets/brand/icons/vitrine-icon-escura-48.svg",
+      "source_path": "brand/products/vitrine/icons/vitrine-icon-escura-48.svg",
+      "sha256": "ec5ca895347157afea25eb580bc81d343937ae50ddc124861666d0786d7ab44b",
+      "bytes": 565
+    }
+  ]
+}

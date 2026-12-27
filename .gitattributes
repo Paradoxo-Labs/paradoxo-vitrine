@@ -1,0 +1,4 @@
+# Keep adopted vector bytes identical to the design manifest on all platforms.
+assets/brand/**/*.svg text eol=lf
+assets/brand/*.json text eol=lf
+assets/brand/**/*.png -text

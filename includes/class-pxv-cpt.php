@@ -119,11 +119,7 @@ class PXV_CPT {
 		?>
 		<div class="pxv-brand-bar">
 			<div>
-				<div class="pxv-lockup">
-					<span class="pxv-endorsement">PARADOXO</span>
-					<span class="pxv-sep">|</span>
-					<span class="pxv-wordmark">vitrine<span class="pxv-wordmark-dot">.</span></span>
-				</div>
+				<?php PXV_Brand::render_logo(); ?>
 				<p class="pxv-brand-sub"><?php esc_html_e( 'Gerenciamento de espaços patrocinados, criativos próprios e tags externas.', 'paradoxo-vitrine' ); ?></p>
 			</div>
 			<div class="pxv-bar-actions">
@@ -178,7 +174,7 @@ class PXV_CPT {
 				'public'          => false,
 				'show_ui'         => true,
 				'show_in_menu'    => true,
-				'menu_icon'       => 'dashicons-layout',
+				'menu_icon'       => PXV_Brand::asset_url( 'icons/vitrine-icon-escura-16.svg' ),
 				'menu_position'   => 25,
 				'supports'        => array( 'title' ),
 				'capability_type' => 'post',

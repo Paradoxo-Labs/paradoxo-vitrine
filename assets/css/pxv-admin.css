@@ -68,45 +68,6 @@ body.post-type-pxv_item .pxv-brand-bar,
 	margin: 18px 0 18px 0;
 }
 
-body.post-type-pxv_item .pxv-lockup,
-.pxv-dash .pxv-lockup {
-	display: flex;
-	align-items: baseline;
-	gap: 12px;
-	flex-wrap: wrap;
-}
-
-body.post-type-pxv_item .pxv-endorsement,
-.pxv-dash .pxv-endorsement {
-	font-family: var(--pxv-font-brand);
-	font-weight: 400;
-	font-size: 12px;
-	letter-spacing: 0.17em;
-	text-transform: uppercase;
-	color: #e4e1d9;
-}
-
-body.post-type-pxv_item .pxv-sep,
-.pxv-dash .pxv-sep {
-	color: #6f6f6a;
-	font-family: var(--pxv-font-brand);
-}
-
-body.post-type-pxv_item .pxv-wordmark,
-.pxv-dash .pxv-wordmark {
-	font-family: var(--pxv-font-head);
-	font-weight: 700;
-	font-size: 24px;
-	line-height: 1;
-	color: #ffffff;
-	letter-spacing: -0.02em;
-}
-
-body.post-type-pxv_item .pxv-wordmark-dot,
-.pxv-dash .pxv-wordmark-dot {
-	color: var(--pxv-accent);
-}
-
 body.post-type-pxv_item .pxv-brand-sub,
 .pxv-dash .pxv-brand-sub {
 	margin: 6px 0 0;
@@ -344,11 +305,12 @@ body.post-type-pxv_item .pxv-field select,
 
 @media (max-width: 960px) {
 	.pxv-dash .pxv-grid-2 {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
 .pxv-dash .pxv-card {
+	min-width: 0;
 	background: var(--pxv-surface);
 	border: 1px solid var(--pxv-line);
 	border-radius: var(--pxv-radius);

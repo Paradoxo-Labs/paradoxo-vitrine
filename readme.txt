@@ -3,7 +3,7 @@ Contributors: paradoxolabs
 Tags: banners, ads, sponsors, analytics, lightweight
 Requires at least: 6.0
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,11 @@ Principais recursos:
 4. Exiba um espaço via shortcode `[paradoxo_vitrine]` (`topo_1` por padrão), `[paradoxo_vitrine slot="topo_1"]` ou no tema via `pxv_render_slot( 'topo_1' )`.
 
 == Changelog ==
+
+= 1.5.1 =
+* Adota a marca 02A — Deslocamento (identidade 1.0.0), com Syne 700 e Space Mono 400 em curvas nos SVGs oficiais.
+* Unifica a assinatura em Campanhas, Espaços, Relatórios e relatório público; aplica ícone no menu, redução responsiva e versão monocromática para impressão.
+* Registra os ativos adotados e seus hashes em assets/brand/manifest.json; manual de adoção em docs/marca.md.
 
 = 1.5.0 =
 * Corrige preservação do status pausado (`_pxv_active = '0'`) ao editar e salvar campanhas.

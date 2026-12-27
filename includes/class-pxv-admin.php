@@ -35,6 +35,7 @@ class PXV_Admin {
 		if ( ! $is_pxv ) {
 			return;
 		}
+		PXV_Brand::enqueue_style();
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			wp_enqueue_media();
 		}
@@ -329,11 +330,7 @@ class PXV_Admin {
 		<div class="pxv-dash">
 			<header class="pxv-brand-bar">
 				<div>
-					<div class="pxv-lockup">
-						<span class="pxv-endorsement">PARADOXO</span>
-						<span class="pxv-sep">|</span>
-						<span class="pxv-wordmark">vitrine<span class="pxv-wordmark-dot">.</span></span>
-					</div>
+					<?php PXV_Brand::render_logo(); ?>
 					<p class="pxv-brand-sub">Relatórios de veiculação e viewability real &middot; <?php echo esc_html( $f['start'] . ' → ' . $f['end'] ); ?></p>
 				</div>
 				<div class="pxv-bar-actions">
