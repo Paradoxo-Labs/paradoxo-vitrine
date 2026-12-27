@@ -1,7 +1,6 @@
 <?php
 /**
- * Link público somente leitura por token para o anunciante acompanhar sua campanha.
- * Zero login necessário, isolamento estrito por token e noindex garantido.
+ * Link público somente leitura por token com identidade oficial Paradoxo Labs.
  *
  * @package paradoxo-vitrine
  */
@@ -107,6 +106,8 @@ class PXV_Share {
 		$tot_view = (int) ( $totals['viewable'] ?? 0 );
 		$tot_clk  = (int) ( $totals['clicks'] ?? 0 );
 		$tot_ctr  = $tot_imp > 0 ? ( $tot_clk / $tot_imp ) * 100 : 0.0;
+		$tot_vr   = $tot_imp > 0 ? ( $tot_view / $tot_imp ) * 100 : 0.0;
+		$font_url = PXV_PLUGIN_URL . 'assets/fonts/';
 
 		header( 'X-Robots-Tag: noindex, nofollow', true );
 		header( 'Cache-Control: no-store' );
@@ -119,49 +120,70 @@ class PXV_Share {
 			<meta name="robots" content="noindex, nofollow">
 			<title>Relatório — <?php echo esc_html( get_the_title( $item_id ) ); ?></title>
 			<style>
-				body{margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827}
-				.wrap{max-width:880px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;border:1px solid #e5e7eb}
-				h1{margin:0 0 4px;font-size:1.5rem}
-				.sub{margin:0 0 20px;color:#6b7280;font-size:.9rem}
-				.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
-				.card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:14px}
-				.lbl{font-size:.75rem;text-transform:uppercase;color:#6b7280}
-				.val{font-size:1.6rem;font-weight:800;margin-top:4px}
+				@font-face{font-family:"Syne";font-weight:700;font-display:swap;src:url("<?php echo esc_url( $font_url . 'syne-700.ttf' ); ?>") format("truetype")}
+				@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url("<?php echo esc_url( $font_url . 'space-mono-400.ttf' ); ?>") format("truetype")}
+				body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:#f3f0e9;color:#19191b}
+				.wrap{max-width:900px;margin:0 auto}
+				.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#111112;color:#f3f0e9;padding:18px 22px;border-radius:6px;border-bottom:3px solid #ed2633;margin-bottom:16px}
+				.brand{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#d6d3cb}
+				.wm{font-family:"Syne",sans-serif;font-weight:700;font-size:22px;color:#fff}
+				.dot{color:#ed2633}
+				.btn{padding:7px 12px;border:1px solid #4f4f4b;border-radius:6px;background:transparent;color:#f3f0e9;font-size:12px;font-weight:700;cursor:pointer}
+				.card{background:#fff;border:1px solid #dad6cc;border-radius:6px;padding:20px;margin-bottom:16px}
+				h1{margin:0 0 4px;font-family:"Syne",sans-serif;font-size:1.45rem;color:#111112}
+				.sub{margin:0;color:#62625e;font-size:.88rem}
+				.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+				.kpi{background:#fff;border:1px solid #dad6cc;border-top:3px solid #111112;border-radius:6px;padding:16px}
+				.kpi.acc{border-top-color:#c71020}
+				.kpi.ok{border-top-color:#17613d}
+				.lbl{font-family:"Space Mono",monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#62625e}
+				.val{font-family:"Syne",sans-serif;font-size:1.85rem;font-weight:700;margin-top:6px;color:#111112}
 				table{width:100%;border-collapse:collapse;font-size:.9rem}
-				th,td{padding:8px 10px;border-bottom:1px solid #e5e7eb;text-align:left}
-				th{background:#f9fafb;font-weight:700}
-				.foot{margin-top:16px;font-size:.8rem;color:#6b7280}
+				th{padding:10px;background:#f3f0e9;border-bottom:1px solid #dad6cc;text-align:left;font-family:"Space Mono",monospace;font-size:10.5px;text-transform:uppercase;color:#62625e}
+				td{padding:10px;border-bottom:1px solid #e9e5dc}
+				.foot{text-align:center;font-size:.78rem;color:#62625e;margin-top:16px}
+				@media print{body{background:#fff;padding:0}.btn{display:none}}
 			</style>
 		</head>
 		<body>
 			<div class="wrap">
-				<h1><?php echo esc_html( get_the_title( $item_id ) ); ?></h1>
-				<p class="sub"><?php echo esc_html( get_bloginfo( 'name' ) ); ?> &middot; Período: <?php echo esc_html( $start . ' a ' . $end ); ?> (<?php echo esc_html( (string) $days ); ?> dias)</p>
-				<div class="grid">
-					<div class="card"><div class="lbl">Impressões</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_imp ) ); ?></div></div>
-					<div class="card"><div class="lbl">Visualizações reais</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_view ) ); ?></div></div>
-					<div class="card"><div class="lbl">Cliques</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_clk ) ); ?></div></div>
-					<div class="card"><div class="lbl">CTR</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_ctr, 2 ) ); ?>%</div></div>
+				<header class="bar">
+					<div>
+						<span class="brand">PARADOXO</span> &nbsp;<span style="color:#4f4f4b;">|</span>&nbsp; <span class="wm">vitrine<span class="dot">.</span></span>
+					</div>
+					<button type="button" class="btn" onclick="window.print()">Imprimir / PDF</button>
+				</header>
+				<div class="card">
+					<h1><?php echo esc_html( get_the_title( $item_id ) ); ?></h1>
+					<p class="sub"><?php echo esc_html( get_bloginfo( 'name' ) ); ?> &middot; Período: <?php echo esc_html( $start . ' a ' . $end ); ?> (<?php echo esc_html( (string) $days ); ?> dias)</p>
 				</div>
-				<table>
-					<thead><tr><th>Data</th><th>Dispositivo</th><th>Impressões</th><th>Visualizações reais</th><th>Cliques</th></tr></thead>
-					<tbody>
-						<?php if ( empty( $rows ) ) : ?>
-							<tr><td colspan="5">Nenhum registro no período.</td></tr>
-						<?php else : ?>
-							<?php foreach ( $rows as $r ) : ?>
-								<tr>
-									<td><?php echo esc_html( (string) $r['date'] ); ?></td>
-									<td><?php echo esc_html( 'mobile' === $r['device'] ? 'Mobile' : 'Desktop' ); ?></td>
-									<td><?php echo esc_html( number_format_i18n( (int) $r['impressions'] ) ); ?></td>
-									<td><?php echo esc_html( number_format_i18n( (int) $r['viewable'] ) ); ?></td>
-									<td><?php echo esc_html( number_format_i18n( (int) $r['clicks'] ) ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-						<?php endif; ?>
-					</tbody>
-				</table>
-				<p class="foot">Relatório somente leitura gerado por <strong>Paradoxo Vitrine</strong>.</p>
+				<div class="grid">
+					<div class="kpi"><div class="lbl">Impressões</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_imp ) ); ?></div></div>
+					<div class="kpi ok"><div class="lbl">Viewability real</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_vr, 1 ) ); ?>%</div></div>
+					<div class="kpi"><div class="lbl">Cliques</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_clk ) ); ?></div></div>
+					<div class="kpi acc"><div class="lbl">CTR</div><div class="val"><?php echo esc_html( number_format_i18n( $tot_ctr, 2 ) ); ?>%</div></div>
+				</div>
+				<div class="card">
+					<table>
+						<thead><tr><th>Data</th><th>Dispositivo</th><th>Impressões</th><th>Reais</th><th>Cliques</th></tr></thead>
+						<tbody>
+							<?php if ( empty( $rows ) ) : ?>
+								<tr><td colspan="5">Nenhum registro no período.</td></tr>
+							<?php else : ?>
+								<?php foreach ( $rows as $r ) : ?>
+									<tr>
+										<td><?php echo esc_html( (string) $r['date'] ); ?></td>
+										<td><?php echo esc_html( 'mobile' === $r['device'] ? 'Mobile' : 'Desktop' ); ?></td>
+										<td><?php echo esc_html( number_format_i18n( (int) $r['impressions'] ) ); ?></td>
+										<td><?php echo esc_html( number_format_i18n( (int) $r['viewable'] ) ); ?></td>
+										<td><?php echo esc_html( number_format_i18n( (int) $r['clicks'] ) ); ?></td>
+									</tr>
+								<?php endforeach; ?>
+							<?php endif; ?>
+						</tbody>
+					</table>
+				</div>
+				<p class="foot">Relatório somente leitura &middot; Paradoxo Vitrine &middot; Paradoxo Labs</p>
 			</div>
 		</body>
 		</html>

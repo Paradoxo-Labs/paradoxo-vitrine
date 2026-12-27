@@ -1,7 +1,7 @@
 <?php
 /**
- * Painel moderno de relatórios e insights inteligentes dentro do WP Admin.
- * Zero bibliotecas externas (SVG + CSS moderno + JS nativo mínimo).
+ * Painel de relatórios com identidade oficial Paradoxo Labs (Carvão, Papel e Vermelho).
+ * Zero bibliotecas externas.
  *
  * @package paradoxo-vitrine
  */
@@ -30,8 +30,13 @@ class PXV_Admin {
 	}
 
 	public static function enqueue_assets( string $hook ): void {
-		if ( false === strpos( $hook, 'pxv-reports' ) ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$is_pxv = ( false !== strpos( $hook, 'pxv-reports' ) ) || ( $screen && PXV_CPT::POST_TYPE === $screen->post_type );
+		if ( ! $is_pxv ) {
 			return;
+		}
+		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			wp_enqueue_media();
 		}
 		$css_path = PXV_PLUGIN_DIR . 'assets/css/pxv-admin.css';
 		if ( file_exists( $css_path ) ) {
@@ -95,12 +100,8 @@ class PXV_Admin {
 
 		$by_device = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT device,
-				        SUM(impressions) AS impressions,
-				        SUM(viewable) AS viewable,
-				        SUM(clicks) AS clicks
-				 FROM {$table} WHERE {$where_sql}
-				 GROUP BY device",
+				"SELECT device, SUM(impressions) AS impressions, SUM(viewable) AS viewable, SUM(clicks) AS clicks
+				 FROM {$table} WHERE {$where_sql} GROUP BY device",
 				...$params
 			),
 			ARRAY_A
@@ -108,12 +109,8 @@ class PXV_Admin {
 
 		$daily = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT date,
-				        SUM(impressions) AS impressions,
-				        SUM(viewable) AS viewable,
-				        SUM(clicks) AS clicks
-				 FROM {$table} WHERE {$where_sql}
-				 GROUP BY date ORDER BY date ASC",
+				"SELECT date, SUM(impressions) AS impressions, SUM(viewable) AS viewable, SUM(clicks) AS clicks
+				 FROM {$table} WHERE {$where_sql} GROUP BY date ORDER BY date ASC",
 				...$params
 			),
 			ARRAY_A
@@ -121,13 +118,8 @@ class PXV_Admin {
 
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT item_id, slot, device,
-				        SUM(impressions) AS impressions,
-				        SUM(viewable) AS viewable,
-				        SUM(clicks) AS clicks
-				 FROM {$table} WHERE {$where_sql}
-				 GROUP BY item_id, slot, device
-				 ORDER BY impressions DESC",
+				"SELECT item_id, slot, device, SUM(impressions) AS impressions, SUM(viewable) AS viewable, SUM(clicks) AS clicks
+				 FROM {$table} WHERE {$where_sql} GROUP BY item_id, slot, device ORDER BY impressions DESC",
 				...$params
 			),
 			ARRAY_A
@@ -142,8 +134,6 @@ class PXV_Admin {
 	}
 
 	/**
-	 * Gera gráfico SVG leve com duas séries (impressões + visualizações reais).
-	 *
 	 * @param array<int, array<string, mixed>> $daily Dados diários.
 	 */
 	private static function render_svg_chart( array $daily ): string {
@@ -166,7 +156,7 @@ class PXV_Admin {
 		$svg = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Impressões e visualizações reais por dia">';
 		for ( $i = 0; $i <= 3; $i++ ) {
 			$y = $pad_t + ( $plot / 3 ) * $i;
-			$svg .= '<line x1="0" y1="' . round( $y, 1 ) . '" x2="' . $w . '" y2="' . round( $y, 1 ) . '" stroke="#f1f5f9" stroke-width="1"/>';
+			$svg .= '<line x1="0" y1="' . round( $y, 1 ) . '" x2="' . $w . '" y2="' . round( $y, 1 ) . '" stroke="#e9e5dc" stroke-width="1"/>';
 		}
 		foreach ( $daily as $idx => $d ) {
 			$imp = (int) $d['impressions'];
@@ -181,11 +171,11 @@ class PXV_Admin {
 
 			$tip = esc_attr( $d['date'] . " — {$imp} impressões | {$vw} reais | {$clk} cliques" );
 			$svg .= '<g><title>' . $tip . '</title>';
-			$svg .= '<rect x="' . round( $cx - $bw - 1, 1 ) . '" y="' . round( $y1, 1 ) . '" width="' . round( $bw, 1 ) . '" height="' . round( $h1, 1 ) . '" rx="3" fill="#0284c7"/>';
-			$svg .= '<rect x="' . round( $cx + 1, 1 ) . '" y="' . round( $y2, 1 ) . '" width="' . round( $bw, 1 ) . '" height="' . round( $h2, 1 ) . '" rx="3" fill="#38bdf8"/>';
+			$svg .= '<rect x="' . round( $cx - $bw - 1, 1 ) . '" y="' . round( $y1, 1 ) . '" width="' . round( $bw, 1 ) . '" height="' . round( $h1, 1 ) . '" rx="2" fill="#111112"/>';
+			$svg .= '<rect x="' . round( $cx + 1, 1 ) . '" y="' . round( $y2, 1 ) . '" width="' . round( $bw, 1 ) . '" height="' . round( $h2, 1 ) . '" rx="2" fill="#c71020"/>';
 			if ( $n <= 14 || 0 === $idx || $idx === $n - 1 || 0 === $idx % (int) ceil( $n / 7 ) ) {
 				$lbl = substr( (string) $d['date'], 5 );
-				$svg .= '<text x="' . round( $cx, 1 ) . '" y="' . ( $h - 6 ) . '" text-anchor="middle" font-size="10" fill="#94a3b8">' . esc_html( $lbl ) . '</text>';
+				$svg .= '<text x="' . round( $cx, 1 ) . '" y="' . ( $h - 6 ) . '" text-anchor="middle" font-size="10" fill="#62625e">' . esc_html( $lbl ) . '</text>';
 			}
 			$svg .= '</g>';
 		}
@@ -194,8 +184,6 @@ class PXV_Admin {
 	}
 
 	/**
-	 * Gera insights automáticos com base nas métricas do período.
-	 *
 	 * @param array<string, mixed> $data Dados.
 	 * @return array<int, array{tone: string, text: string}>
 	 */
@@ -206,28 +194,29 @@ class PXV_Admin {
 		$clk      = (int) ( $data['totals']['clicks'] ?? 0 );
 
 		if ( 0 === $imp ) {
-			$insights[] = array(
-				'tone' => 'info',
-				'text' => 'Assim que os leitores visualizarem seus espaços ativos, os insights automáticos aparecerão aqui.',
+			return array(
+				array(
+					'tone' => 'info',
+					'text' => 'Assim que os leitores visualizarem os espaços ativos, os indicadores aparecem aqui.',
+				),
 			);
-			return $insights;
 		}
 
 		$view_rate = ( $vw / $imp ) * 100;
 		if ( $view_rate >= 70 ) {
 			$insights[] = array(
 				'tone' => 'good',
-				'text' => sprintf( 'Excelente viewability (%.1f%%): a maioria das impressões realmente entrou na tela do leitor.', $view_rate ),
+				'text' => sprintf( 'Viewability alto (%.1f%%): a maior parte das impressões entrou na tela do leitor.', $view_rate ),
 			);
 		} elseif ( $view_rate >= 45 ) {
 			$insights[] = array(
 				'tone' => 'info',
-				'text' => sprintf( 'Viewability moderado (%.1f%%): banners mais altos na página tendem a elevar ainda mais a entrega real.', $view_rate ),
+				'text' => sprintf( 'Viewability moderado (%.1f%%): posições mais altas tendem a elevar a entrega real.', $view_rate ),
 			);
 		} else {
 			$insights[] = array(
 				'tone' => 'warn',
-				'text' => sprintf( 'Viewability baixo (%.1f%%): considere mover o banner para uma posição acima da dobra ou sticky.', $view_rate ),
+				'text' => sprintf( 'Viewability baixo (%.1f%%): vale testar posição acima da dobra ou lateral sticky.', $view_rate ),
 			);
 		}
 
@@ -248,7 +237,7 @@ class PXV_Admin {
 			$name       = get_the_title( (int) $best_row['item_id'] ) ?: '#' . (int) $best_row['item_id'];
 			$insights[] = array(
 				'tone' => 'good',
-				'text' => sprintf( 'Melhor desempenho: "%s" no espaço %s (%s) com CTR de %.2f%%.', $name, $best_row['slot'], $best_row['device'], $best_ctr ),
+				'text' => sprintf( 'Maior CTR: "%s" em %s (%s) — %.2f%%.', $name, $best_row['slot'], $best_row['device'], $best_ctr ),
 			);
 		}
 
@@ -334,17 +323,16 @@ class PXV_Admin {
 		$periods  = array( 'today' => 'Hoje', '7d' => '7d', '30d' => '30d', '90d' => '90d' );
 		?>
 		<div class="pxv-dash">
-			<header class="pxv-hero">
-				<div class="pxv-hero-brand">
-					<div class="pxv-hero-logo">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+			<header class="pxv-brand-bar">
+				<div>
+					<div class="pxv-lockup">
+						<span class="pxv-endorsement">PARADOXO</span>
+						<span class="pxv-sep">|</span>
+						<span class="pxv-wordmark">vitrine<span class="pxv-wordmark-dot">.</span></span>
 					</div>
-					<div>
-						<h1>Paradoxo Vitrine</h1>
-						<p>Inteligência de campanhas, viewability real e desempenho por espaço &middot; <?php echo esc_html( $f['start'] . ' → ' . $f['end'] ); ?></p>
-					</div>
+					<p class="pxv-brand-sub">Relatórios de veiculação e viewability real &middot; <?php echo esc_html( $f['start'] . ' → ' . $f['end'] ); ?></p>
 				</div>
-				<div class="pxv-hero-actions">
+				<div class="pxv-bar-actions">
 					<div class="pxv-pill-group" role="tablist" aria-label="Período">
 						<?php foreach ( $periods as $pk => $pl ) : ?>
 							<?php
@@ -353,10 +341,7 @@ class PXV_Admin {
 							<a class="pxv-pill<?php echo ( $f['range'] === $pk ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( $purl ); ?>"><?php echo esc_html( $pl ); ?></a>
 						<?php endforeach; ?>
 					</div>
-					<a href="<?php echo esc_url( $csv_url ); ?>" class="pxv-btn pxv-btn--ghost">
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-						CSV
-					</a>
+					<a href="<?php echo esc_url( $csv_url ); ?>" class="pxv-btn pxv-btn--dark-outline">Exportar CSV</a>
 				</div>
 			</header>
 
@@ -380,39 +365,28 @@ class PXV_Admin {
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . PXV_CPT::POST_TYPE ) ); ?>" class="pxv-btn pxv-btn--primary" style="margin-left:auto;">+ Nova campanha</a>
+				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . PXV_CPT::POST_TYPE ) ); ?>" class="pxv-btn" style="margin-left:auto;">Campanhas</a>
+				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . PXV_CPT::POST_TYPE ) ); ?>" class="pxv-btn pxv-btn--action">+ Nova campanha</a>
 			</form>
 
 			<section class="pxv-kpis">
 				<div class="pxv-kpi">
-					<div class="pxv-kpi-top">
-						<span class="pxv-kpi-label">Impressões</span>
-						<span class="pxv-kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
-					</div>
+					<div class="pxv-kpi-label">Impressões</div>
 					<div class="pxv-kpi-val"><?php echo esc_html( number_format_i18n( $tot_imp ) ); ?></div>
 					<div class="pxv-kpi-sub">Total entregue no período</div>
 				</div>
-				<div class="pxv-kpi">
-					<div class="pxv-kpi-top">
-						<span class="pxv-kpi-label">Viewability real</span>
-						<span class="pxv-kpi-icon pxv-kpi-icon--green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></span>
-					</div>
+				<div class="pxv-kpi pxv-kpi--ok">
+					<div class="pxv-kpi-label">Viewability real</div>
 					<div class="pxv-kpi-val"><?php echo esc_html( number_format_i18n( $tot_vr, 1 ) ); ?>%</div>
 					<div class="pxv-kpi-sub"><?php echo esc_html( number_format_i18n( $tot_view ) ); ?> visíveis (≥50% por 1s)</div>
 				</div>
 				<div class="pxv-kpi">
-					<div class="pxv-kpi-top">
-						<span class="pxv-kpi-label">Cliques</span>
-						<span class="pxv-kpi-icon pxv-kpi-icon--violet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg></span>
-					</div>
+					<div class="pxv-kpi-label">Cliques</div>
 					<div class="pxv-kpi-val"><?php echo esc_html( number_format_i18n( $tot_clk ) ); ?></div>
 					<div class="pxv-kpi-sub">Interações registradas</div>
 				</div>
-				<div class="pxv-kpi">
-					<div class="pxv-kpi-top">
-						<span class="pxv-kpi-label">CTR médio</span>
-						<span class="pxv-kpi-icon pxv-kpi-icon--amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-					</div>
+				<div class="pxv-kpi pxv-kpi--accent">
+					<div class="pxv-kpi-label">CTR médio</div>
 					<div class="pxv-kpi-val"><?php echo esc_html( number_format_i18n( $tot_ctr, 2 ) ); ?>%</div>
 					<div class="pxv-kpi-sub">Cliques ÷ Impressões</div>
 				</div>
@@ -423,8 +397,8 @@ class PXV_Admin {
 					<div class="pxv-card-head">
 						<h2>Evolução diária</h2>
 						<div class="pxv-legend">
-							<span><i class="pxv-dot" style="background:#0284c7;"></i>Impressões</span>
-							<span><i class="pxv-dot" style="background:#38bdf8;"></i>Viewable</span>
+							<span><i class="pxv-dot" style="background:#111112;"></i>Impressões</span>
+							<span><i class="pxv-dot" style="background:#c71020;"></i>Viewable</span>
 						</div>
 					</div>
 					<div class="pxv-chart-wrap">
@@ -433,7 +407,7 @@ class PXV_Admin {
 				</div>
 
 				<div class="pxv-card">
-					<div class="pxv-card-head"><h2>Dispositivos & Insights</h2></div>
+					<div class="pxv-card-head"><h2>Dispositivos & Leitura</h2></div>
 					<div class="pxv-split-row">
 						<span><strong>Desktop</strong> &middot; <?php echo esc_html( number_format_i18n( $desk_imp ) ); ?></span>
 						<span><?php echo esc_html( (string) $desk_pct ); ?>%</span>
@@ -457,9 +431,7 @@ class PXV_Admin {
 								$icls .= ' pxv-insight--warn';
 							}
 							?>
-							<div class="<?php echo esc_attr( $icls ); ?>">
-								<span><?php echo esc_html( $ins['text'] ); ?></span>
-							</div>
+							<div class="<?php echo esc_attr( $icls ); ?>"><?php echo esc_html( $ins['text'] ); ?></div>
 						<?php endforeach; ?>
 					</div>
 				</div>
@@ -468,7 +440,7 @@ class PXV_Admin {
 			<section class="pxv-card">
 				<div class="pxv-card-head">
 					<h2>Desempenho por campanha</h2>
-					<span class="pxv-badge"><?php echo esc_html( count( $data['rows'] ) . ' linha(s)' ); ?></span>
+					<span class="pxv-tag"><?php echo esc_html( count( $data['rows'] ) . ' registro(s)' ); ?></span>
 				</div>
 				<div class="pxv-table-wrap">
 					<table class="pxv-table">
@@ -481,7 +453,7 @@ class PXV_Admin {
 								<th>Viewability</th>
 								<th>Cliques</th>
 								<th>CTR</th>
-								<th>Compartilhar</th>
+								<th>Relatório</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -496,20 +468,20 @@ class PXV_Admin {
 									$clk   = (int) $r['clicks'];
 									$ctr   = $imp > 0 ? ( $clk / $imp ) * 100 : 0.0;
 									$vr    = $imp > 0 ? ( $vw / $imp ) * 100 : 0.0;
-									$vcls  = $vr >= 70 ? 'pxv-badge--green' : ( $vr >= 45 ? 'pxv-badge--blue' : 'pxv-badge--amber' );
+									$vcls  = $vr >= 70 ? 'pxv-tag--ok' : ( $vr >= 45 ? '' : 'pxv-tag--warn' );
 									$share = class_exists( 'PXV_Share' ) ? PXV_Share::get_report_url( $iid ) : '';
 									?>
 									<tr>
 										<td><a href="<?php echo esc_url( get_edit_post_link( $iid ) ?: '#' ); ?>"><strong><?php echo esc_html( get_the_title( $iid ) ?: '#' . $iid ); ?></strong></a></td>
-										<td><span class="pxv-badge pxv-badge--blue"><?php echo esc_html( (string) $r['slot'] ); ?></span></td>
-										<td><span class="pxv-badge pxv-badge--violet"><?php echo esc_html( 'mobile' === $r['device'] ? 'Mobile' : 'Desktop' ); ?></span></td>
+										<td><span class="pxv-tag"><?php echo esc_html( (string) $r['slot'] ); ?></span></td>
+										<td><?php echo esc_html( 'mobile' === $r['device'] ? 'Mobile' : 'Desktop' ); ?></td>
 										<td><?php echo esc_html( number_format_i18n( $imp ) ); ?></td>
-										<td><span class="pxv-badge <?php echo esc_attr( $vcls ); ?>"><?php echo esc_html( number_format_i18n( $vr, 1 ) ); ?>%</span></td>
+										<td><span class="pxv-tag <?php echo esc_attr( $vcls ); ?>"><?php echo esc_html( number_format_i18n( $vr, 1 ) ); ?>%</span></td>
 										<td><?php echo esc_html( number_format_i18n( $clk ) ); ?></td>
 										<td><strong><?php echo esc_html( number_format_i18n( $ctr, 2 ) ); ?>%</strong></td>
 										<td>
 											<?php if ( $share ) : ?>
-												<button type="button" class="pxv-btn pxv-btn--sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $share ) ); ?>);this.textContent='Copiado!';var b=this;setTimeout(function(){b.textContent='Copiar link';},1800);">Copiar link</button>
+												<button type="button" class="pxv-btn pxv-btn--sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $share ) ); ?>);this.textContent='Copiado';var b=this;setTimeout(function(){b.textContent='Copiar link';},1800);">Copiar link</button>
 											<?php endif; ?>
 										</td>
 									</tr>
