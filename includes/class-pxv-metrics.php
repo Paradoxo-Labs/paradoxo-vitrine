@@ -21,6 +21,8 @@ class PXV_Metrics {
 
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+		add_action( 'wp_ajax_pxv_hit', array( __CLASS__, 'handle_ajax_hit' ) );
+		add_action( 'wp_ajax_nopriv_pxv_hit', array( __CLASS__, 'handle_ajax_hit' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_tracker' ) );
 	}
 
@@ -64,7 +66,8 @@ class PXV_Metrics {
 			'pxv-track',
 			'pxvConfig',
 			array(
-				'endpoint' => esc_url_raw( rest_url( self::REST_NAMESPACE . '/hit' ) ),
+				// Usa admin-ajax por padrão para funcionar mesmo quando plugins de segurança (ex.: AIOS) bloqueiam a REST API pública.
+				'endpoint' => esc_url_raw( admin_url( 'admin-ajax.php?action=pxv_hit' ) ),
 			)
 		);
 	}
@@ -100,20 +103,49 @@ class PXV_Metrics {
 	}
 
 	public static function handle_hit( WP_REST_Request $request ): WP_REST_Response {
-		$event   = sanitize_key( (string) $request->get_param( 'event' ) );
-		$item_id = (int) $request->get_param( 'item_id' );
-		$slot    = sanitize_key( (string) $request->get_param( 'slot' ) );
-		$device  = ( 'mobile' === sanitize_key( (string) $request->get_param( 'device' ) ) ) ? 'mobile' : 'desktop';
+		$code = self::record_hit(
+			(string) $request->get_param( 'event' ),
+			(int) $request->get_param( 'item_id' ),
+			(string) $request->get_param( 'slot' ),
+			(string) $request->get_param( 'device' )
+		);
+		return new WP_REST_Response( null, $code );
+	}
+
+	/**
+	 * Endpoint compatível com sites que bloqueiam a REST API pública (ex.: AIOS).
+	 */
+	public static function handle_ajax_hit(): void {
+		$raw  = (string) file_get_contents( 'php://input' );
+		$data = json_decode( $raw, true );
+		if ( ! is_array( $data ) ) {
+			status_header( 400 );
+			exit;
+		}
+		$code = self::record_hit(
+			(string) ( $data['event'] ?? '' ),
+			(int) ( $data['item_id'] ?? 0 ),
+			(string) ( $data['slot'] ?? '' ),
+			(string) ( $data['device'] ?? 'desktop' )
+		);
+		status_header( $code );
+		exit;
+	}
+
+	private static function record_hit( string $event, int $item_id, string $slot, string $device ): int {
+		$event  = sanitize_key( $event );
+		$slot   = sanitize_key( $slot );
+		$device = ( 'mobile' === sanitize_key( $device ) ) ? 'mobile' : 'desktop';
 
 		if ( ! in_array( $event, array( 'impression', 'viewable', 'click' ), true ) ) {
-			return new WP_REST_Response( null, 400 );
+			return 400;
 		}
 		if ( $item_id <= 0 || PXV_CPT::POST_TYPE !== get_post_type( $item_id ) ) {
-			return new WP_REST_Response( null, 404 );
+			return 404;
 		}
 		$slots = PXV_CPT::get_slots();
 		if ( ! isset( $slots[ $slot ] ) ) {
-			return new WP_REST_Response( null, 400 );
+			return 400;
 		}
 
 		$col_map = array(
@@ -140,6 +172,6 @@ class PXV_Metrics {
 			)
 		);
 
-		return new WP_REST_Response( null, 204 );
+		return 204;
 	}
 }
