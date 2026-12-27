@@ -27,7 +27,7 @@ class PXV_CPT {
 	 */
 	public static function render_crud_brand_bar(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || self::POST_TYPE !== $screen->post_type || false !== strpos( (string) $screen->id, 'pxv-reports' ) ) {
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type || false !== strpos( (string) $screen->id, 'pxv-reports' ) || false !== strpos( (string) $screen->id, 'pxv-slots' ) ) {
 			return;
 		}
 		$is_new      = ( 'add' === $screen->action );
