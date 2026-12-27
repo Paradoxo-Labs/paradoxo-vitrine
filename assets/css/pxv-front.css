@@ -1,0 +1,43 @@
+/* Paradoxo Vitrine — CSS mínimo, neutro e anti-CLS */
+
+.pxv-slot {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	max-width: 100%;
+	margin-block: 0.5rem;
+	text-align: center;
+	overflow: hidden;
+}
+
+.pxv-caption {
+	display: block;
+	margin-bottom: 0.25rem;
+	font-size: 0.68rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #6b7280;
+}
+
+.pxv-media {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-inline: auto;
+}
+
+.pxv-dev--desktop {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.pxv-dev--desktop {
+		display: flex;
+	}
+
+	.pxv-dev--mobile {
+		display: none;
+	}
+}
