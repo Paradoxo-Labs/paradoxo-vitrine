@@ -14,6 +14,30 @@ class PXV_Share {
 	public static function init(): void {
 		add_action( 'save_post_' . PXV_CPT::POST_TYPE, array( __CLASS__, 'ensure_token' ), 20 );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_render_public_report' ) );
+		add_action( 'admin_post_pxv_regenerate_token', array( __CLASS__, 'handle_regenerate_token' ) );
+	}
+
+	public static function regenerate_token( int $post_id ): string {
+		$token = bin2hex( random_bytes( 16 ) );
+		update_post_meta( $post_id, '_pxv_share_token', $token );
+		return $token;
+	}
+
+	public static function handle_regenerate_token(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Acesso negado.' );
+		}
+		$post_id = isset( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		check_admin_referer( 'pxv_regen_token_' . $post_id );
+		if ( $post_id > 0 && PXV_CPT::POST_TYPE === get_post_type( $post_id ) ) {
+			self::regenerate_token( $post_id );
+		}
+		wp_safe_redirect( get_edit_post_link( $post_id, 'raw' ) ?: admin_url( 'edit.php?post_type=' . PXV_CPT::POST_TYPE ) );
+		exit;
+	}
+
+	public static function is_enabled( int $post_id ): bool {
+		return '1' === (string) get_post_meta( $post_id, '_pxv_share_enabled', true );
 	}
 
 	public static function get_or_create_token( int $post_id ): string {
@@ -66,9 +90,9 @@ class PXV_Share {
 
 		$item_id = (int) $found[0];
 		$stored  = (string) get_post_meta( $item_id, '_pxv_share_token', true );
-		if ( ! hash_equals( $stored, $token ) ) {
+		if ( ! hash_equals( $stored, $token ) || ! self::is_enabled( $item_id ) ) {
 			status_header( 404 );
-			wp_die( 'Relatório não encontrado.' );
+			wp_die( 'Relatório não encontrado ou desativado.' );
 		}
 
 		global $wpdb;

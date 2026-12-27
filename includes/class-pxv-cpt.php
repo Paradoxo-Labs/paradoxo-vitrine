@@ -217,14 +217,33 @@ class PXV_CPT {
 			</div>
 
 			<?php if ( class_exists( 'PXV_Share' ) && 'auto-draft' !== $post->post_status ) : ?>
-				<?php $report_url = PXV_Share::get_report_url( $post->ID ); ?>
+				<?php
+				$share_on   = PXV_Share::is_enabled( $post->ID );
+				$report_url = PXV_Share::get_report_url( $post->ID );
+				$regen_url  = wp_nonce_url(
+					add_query_arg(
+						array(
+							'action'  => 'pxv_regenerate_token',
+							'post_id' => $post->ID,
+						),
+						admin_url( 'admin-post.php' )
+					),
+					'pxv_regen_token_' . $post->ID
+				);
+				?>
 				<div class="pxv-field pxv-field--full">
-					<label>Relatório somente leitura para o anunciante</label>
+					<label>Link compartilhável para o anunciante (somente leitura)</label>
+					<div class="pxv-seg" style="margin-bottom:8px;">
+						<label><input type="radio" name="pxv_share_enabled" value="0" <?php checked( ! $share_on ); ?>><span>Desativado</span></label>
+						<label><input type="radio" name="pxv_share_enabled" value="1" <?php checked( $share_on ); ?>><span>Ativado</span></label>
+					</div>
 					<div class="pxv-input-row">
 						<input type="text" readonly value="<?php echo esc_attr( $report_url ); ?>" onclick="this.select();">
 						<button type="button" class="pxv-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(<?php echo esc_attr( wp_json_encode( $report_url ) ); ?>);this.textContent='Copiado';var b=this;setTimeout(function(){b.textContent='Copiar';},1800);">Copiar</button>
 						<a href="<?php echo esc_url( $report_url ); ?>" target="_blank" rel="noopener noreferrer" class="pxv-btn">Abrir</a>
+						<a href="<?php echo esc_url( $regen_url ); ?>" class="pxv-btn" onclick="return confirm('Gerar um novo link e invalidar o anterior?');">Revogar</a>
 					</div>
+					<p class="pxv-help">Desativado por padrão. Ative apenas se quiser enviar o link desta campanha ao anunciante.</p>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -288,6 +307,9 @@ class PXV_CPT {
 		update_post_meta( $post_id, '_pxv_alt', isset( $_POST['pxv_alt'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_alt'] ) ) : '' );
 		update_post_meta( $post_id, '_pxv_start_date', isset( $_POST['pxv_start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_start_date'] ) ) : '' );
 		update_post_meta( $post_id, '_pxv_end_date', isset( $_POST['pxv_end_date'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_end_date'] ) ) : '' );
+
+		$share_on = ( isset( $_POST['pxv_share_enabled'] ) && '1' === $_POST['pxv_share_enabled'] ) ? '1' : '0';
+		update_post_meta( $post_id, '_pxv_share_enabled', $share_on );
 
 		if ( current_user_can( 'unfiltered_html' ) && isset( $_POST['pxv_code'] ) ) {
 			update_post_meta( $post_id, '_pxv_code', (string) wp_unslash( $_POST['pxv_code'] ) );
