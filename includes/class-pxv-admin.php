@@ -21,8 +21,8 @@ class PXV_Admin {
 	public static function register_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=' . PXV_CPT::POST_TYPE,
-			'Relatórios — Paradoxo Vitrine',
-			'Relatórios',
+			__( 'Relatórios — Paradoxo Vitrine', 'paradoxo-vitrine' ),
+			__( 'Relatórios', 'paradoxo-vitrine' ),
 			'manage_options',
 			'pxv-reports',
 			array( __CLASS__, 'render_page' )
@@ -52,10 +52,10 @@ class PXV_Admin {
 		$item_id = isset( $_GET['item_id'] ) ? (int) $_GET['item_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$slot    = isset( $_GET['slot'] ) ? sanitize_key( wp_unslash( $_GET['slot'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		$end   = current_time( 'Y-m-d' );
+		$end   = PXV_CPT::today();
 		$days  = array( 'today' => 0, '7d' => 6, '30d' => 29, '90d' => 89 );
 		$minus = $days[ $range ] ?? 29;
-		$start = gmdate( 'Y-m-d', strtotime( $end . " -{$minus} days" ) );
+		$start = PXV_CPT::date_minus_days( $minus );
 
 		return array(
 			'range'   => array_key_exists( $range, $days ) ? $range : '30d',
@@ -138,7 +138,7 @@ class PXV_Admin {
 	 */
 	private static function render_svg_chart( array $daily ): string {
 		if ( empty( $daily ) ) {
-			return '<div class="pxv-empty">Ainda não há dados diários neste período.</div>';
+			return '<div class="pxv-empty">' . esc_html__( 'Ainda não há dados diários neste período.', 'paradoxo-vitrine' ) . '</div>';
 		}
 		$max = 1;
 		foreach ( $daily as $d ) {
@@ -250,7 +250,7 @@ class PXV_Admin {
 
 	public static function export_csv(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( 'Acesso negado.' );
+			wp_die( esc_html__( 'Acesso negado.', 'paradoxo-vitrine' ) );
 		}
 		check_admin_referer( 'pxv_export_csv' );
 

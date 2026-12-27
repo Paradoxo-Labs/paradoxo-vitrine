@@ -20,6 +20,90 @@ class PXV_CPT {
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column_content' ), 10, 2 );
 		add_action( 'admin_notices', array( __CLASS__, 'render_crud_brand_bar' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'render_validation_notices' ) );
+	}
+
+	/**
+	 * Retorna a data atual (YYYY-MM-DD) no fuso horário configurado no WordPress.
+	 */
+	public static function today(): string {
+		return wp_date( 'Y-m-d' );
+	}
+
+	/**
+	 * Retorna uma data (YYYY-MM-DD) N dias antes da data atual no fuso do site.
+	 */
+	public static function date_minus_days( int $days ): string {
+		$days = max( 0, $days );
+		$dt   = current_datetime()->setTime( 0, 0, 0 );
+		if ( $days > 0 ) {
+			$dt = $dt->modify( "-{$days} days" );
+		}
+		return $dt->format( 'Y-m-d' );
+	}
+
+	/**
+	 * Valida se uma string representa uma data real no formato ISO YYYY-MM-DD.
+	 */
+	public static function is_valid_date( string $date ): bool {
+		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m ) ) {
+			return false;
+		}
+		return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] );
+	}
+
+	/**
+	 * Verifica se uma campanha está dentro da janela de agendamento (data final inclusiva).
+	 */
+	public static function is_within_schedule( int $post_id, ?string $today = null ): bool {
+		$today = $today ?? self::today();
+		$start = trim( (string) get_post_meta( $post_id, '_pxv_start_date', true ) );
+		$end   = trim( (string) get_post_meta( $post_id, '_pxv_end_date', true ) );
+
+		if ( '' !== $start && self::is_valid_date( $start ) && $today < $start ) {
+			return false;
+		}
+		if ( '' !== $end && self::is_valid_date( $end ) && $today > $end ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Chave de transient para avisos de validação do usuário atual.
+	 */
+	private static function notice_transient_key(): string {
+		return 'pxv_notices_' . get_current_user_id();
+	}
+
+	/**
+	 * Registra um aviso de erro de validação para exibição após o salvamento.
+	 */
+	private static function add_validation_notice( string $message ): void {
+		$key      = self::notice_transient_key();
+		$existing = get_transient( $key );
+		$messages = is_array( $existing ) ? $existing : array();
+		$messages[] = $message;
+		set_transient( $key, $messages, 60 );
+	}
+
+	/**
+	 * Exibe e limpa avisos de validação registrados durante o salvamento da campanha.
+	 */
+	public static function render_validation_notices(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
+			return;
+		}
+		$key      = self::notice_transient_key();
+		$messages = get_transient( $key );
+		if ( empty( $messages ) || ! is_array( $messages ) ) {
+			return;
+		}
+		delete_transient( $key );
+		foreach ( $messages as $msg ) {
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( (string) $msg ) . '</p></div>';
+		}
 	}
 
 	/**
@@ -125,9 +209,14 @@ class PXV_CPT {
 	public static function render_meta_box( WP_Post $post ): void {
 		wp_nonce_field( 'pxv_save_meta', 'pxv_meta_nonce' );
 
-		$slot        = (string) ( get_post_meta( $post->ID, '_pxv_slot', true ) ?: 'topo_1' );
-		$status      = (string) ( get_post_meta( $post->ID, '_pxv_active', true ) ?: '1' );
-		$kind        = (string) ( get_post_meta( $post->ID, '_pxv_kind', true ) ?: 'image' );
+		$slot = (string) ( get_post_meta( $post->ID, '_pxv_slot', true ) ?: 'topo_1' );
+		if ( metadata_exists( 'post', $post->ID, '_pxv_active' ) ) {
+			$raw_active = (string) get_post_meta( $post->ID, '_pxv_active', true );
+			$status     = ( '0' === $raw_active ) ? '0' : '1';
+		} else {
+			$status = '1';
+		}
+		$kind = (string) ( get_post_meta( $post->ID, '_pxv_kind', true ) ?: 'image' );
 		$device      = (string) ( get_post_meta( $post->ID, '_pxv_device', true ) ?: 'all' );
 		$img_desktop = (string) get_post_meta( $post->ID, '_pxv_img_desktop', true );
 		$img_mobile  = (string) get_post_meta( $post->ID, '_pxv_img_mobile', true );
@@ -233,7 +322,7 @@ class PXV_CPT {
 			<div class="pxv-field pxv-field--full pxv-only-code<?php echo 'image' === $kind ? ' pxv-is-hidden' : ''; ?>">
 				<label for="pxv_code"><?php esc_html_e( 'Tag de terceiro (HTML / Script)', 'paradoxo-vitrine' ); ?></label>
 				<textarea name="pxv_code" id="pxv_code" rows="7" class="code" placeholder="<?php esc_attr_e( 'Cole aqui a tag oficial (ex.: Metrike, AdSense, GAM)', 'paradoxo-vitrine' ); ?>"><?php echo esc_textarea( $third_party ); ?></textarea>
-				<p class="pxv-help"><?php esc_html_e( 'Entregue intacta para auditoria. O plugin extrai automaticamente preconnect no <head>. Requer permissão unfiltered_html.', 'paradoxo-vitrine' ); ?></p>
+				<p class="pxv-help"><?php esc_html_e( 'Entregue intacta para auditoria. O plugin extrai automaticamente preconnect no <head>. Requer permissão unfiltered_html. Atenção: ocultar por CSS não impede a execução de scripts de terceiros no navegador; prefira tags responsivas em "Todos".', 'paradoxo-vitrine' ); ?></p>
 			</div>
 
 			<div class="pxv-divider"></div>
@@ -244,9 +333,9 @@ class PXV_CPT {
 			</div>
 
 			<div class="pxv-field">
-				<label for="pxv_end_date"><?php esc_html_e( 'Fim da veiculação', 'paradoxo-vitrine' ); ?></label>
+				<label for="pxv_end_date"><?php esc_html_e( 'Fim da veiculação (inclusivo)', 'paradoxo-vitrine' ); ?></label>
 				<input type="date" name="pxv_end_date" id="pxv_end_date" value="<?php echo esc_attr( $end_date ); ?>">
-				<p class="pxv-help"><?php esc_html_e( 'Deixe vazio para exibição contínua.', 'paradoxo-vitrine' ); ?></p>
+				<p class="pxv-help"><?php echo esc_html( sprintf( __( 'Deixe vazio para exibição contínua. Usa o fuso horário do site (%s); a data final permanece ativa até o fim do dia.', 'paradoxo-vitrine' ), wp_timezone_string() ) ); ?></p>
 			</div>
 
 			<?php if ( class_exists( 'PXV_Share' ) && 'auto-draft' !== $post->post_status ) : ?>
@@ -299,7 +388,7 @@ class PXV_CPT {
 					parts.push(img.naturalWidth + ' × ' + img.naturalHeight + ' px');
 				}
 				if (rec) {
-					parts.push('Recomendado: ' + rec);
+					parts.push(<?php echo wp_json_encode( __( 'Recomendado:', 'paradoxo-vitrine' ) ); ?> + ' ' + rec);
 				}
 				prevMeta.textContent = parts.join(' • ');
 			}
@@ -320,8 +409,8 @@ class PXV_CPT {
 			if (copySc && scVal) {
 				copySc.addEventListener('click', function(){
 					if (navigator.clipboard) navigator.clipboard.writeText(scVal.textContent);
-					copySc.textContent = 'Copiado!';
-					setTimeout(function(){ copySc.textContent = 'Copiar'; }, 1800);
+					copySc.textContent = <?php echo wp_json_encode( __( 'Copiado!', 'paradoxo-vitrine' ) ); ?>;
+					setTimeout(function(){ copySc.textContent = <?php echo wp_json_encode( __( 'Copiar', 'paradoxo-vitrine' ) ); ?>; }, 1800);
 				});
 			}
 
@@ -378,27 +467,80 @@ class PXV_CPT {
 
 		$slots  = array_keys( self::get_slots() );
 		$slot   = isset( $_POST['pxv_slot'] ) ? sanitize_key( wp_unslash( $_POST['pxv_slot'] ) ) : 'topo_1';
-		$active = ( isset( $_POST['pxv_active'] ) && '0' === $_POST['pxv_active'] ) ? '0' : '1';
-		$kind   = ( isset( $_POST['pxv_kind'] ) && 'code' === $_POST['pxv_kind'] ) ? 'code' : 'image';
+		$active = ( isset( $_POST['pxv_active'] ) && '0' === (string) wp_unslash( $_POST['pxv_active'] ) ) ? '0' : '1';
+		$kind   = ( isset( $_POST['pxv_kind'] ) && 'code' === (string) wp_unslash( $_POST['pxv_kind'] ) ) ? 'code' : 'image';
 		$device = isset( $_POST['pxv_device'] ) ? sanitize_key( wp_unslash( $_POST['pxv_device'] ) ) : 'all';
+
+		$img_desktop = isset( $_POST['pxv_img_desktop'] ) ? esc_url_raw( wp_unslash( $_POST['pxv_img_desktop'] ) ) : '';
+		$img_mobile  = isset( $_POST['pxv_img_mobile'] ) ? esc_url_raw( wp_unslash( $_POST['pxv_img_mobile'] ) ) : '';
 
 		update_post_meta( $post_id, '_pxv_slot', in_array( $slot, $slots, true ) ? $slot : 'topo_1' );
 		update_post_meta( $post_id, '_pxv_active', $active );
 		update_post_meta( $post_id, '_pxv_kind', $kind );
 		update_post_meta( $post_id, '_pxv_device', in_array( $device, array( 'all', 'desktop', 'mobile' ), true ) ? $device : 'all' );
-		update_post_meta( $post_id, '_pxv_img_desktop', isset( $_POST['pxv_img_desktop'] ) ? esc_url_raw( wp_unslash( $_POST['pxv_img_desktop'] ) ) : '' );
-		update_post_meta( $post_id, '_pxv_img_mobile', isset( $_POST['pxv_img_mobile'] ) ? esc_url_raw( wp_unslash( $_POST['pxv_img_mobile'] ) ) : '' );
+		update_post_meta( $post_id, '_pxv_img_desktop', $img_desktop );
+		update_post_meta( $post_id, '_pxv_img_mobile', $img_mobile );
+		self::store_image_dimensions( $post_id, 'desktop', $img_desktop );
+		self::store_image_dimensions( $post_id, 'mobile', $img_mobile );
 		update_post_meta( $post_id, '_pxv_link_url', isset( $_POST['pxv_link_url'] ) ? esc_url_raw( wp_unslash( $_POST['pxv_link_url'] ) ) : '' );
 		update_post_meta( $post_id, '_pxv_alt', isset( $_POST['pxv_alt'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_alt'] ) ) : '' );
-		update_post_meta( $post_id, '_pxv_start_date', isset( $_POST['pxv_start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_start_date'] ) ) : '' );
-		update_post_meta( $post_id, '_pxv_end_date', isset( $_POST['pxv_end_date'] ) ? sanitize_text_field( wp_unslash( $_POST['pxv_end_date'] ) ) : '' );
 
-		$share_on = ( isset( $_POST['pxv_share_enabled'] ) && '1' === $_POST['pxv_share_enabled'] ) ? '1' : '0';
+		// Validação estrita de datas (formato YYYY-MM-DD real e ordem início <= fim).
+		$raw_start = isset( $_POST['pxv_start_date'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['pxv_start_date'] ) ) ) : '';
+		$raw_end   = isset( $_POST['pxv_end_date'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['pxv_end_date'] ) ) ) : '';
+		$dates_ok  = true;
+
+		if ( '' !== $raw_start && ! self::is_valid_date( $raw_start ) ) {
+			self::add_validation_notice( __( 'Data de início inválida. Use uma data real no formato AAAA-MM-DD. O valor anterior foi mantido.', 'paradoxo-vitrine' ) );
+			$dates_ok = false;
+		}
+		if ( '' !== $raw_end && ! self::is_valid_date( $raw_end ) ) {
+			self::add_validation_notice( __( 'Data de fim inválida. Use uma data real no formato AAAA-MM-DD. O valor anterior foi mantido.', 'paradoxo-vitrine' ) );
+			$dates_ok = false;
+		}
+		if ( $dates_ok && '' !== $raw_start && '' !== $raw_end && $raw_start > $raw_end ) {
+			self::add_validation_notice( __( 'A data de início não pode ser posterior à data de fim. As datas anteriores foram mantidas.', 'paradoxo-vitrine' ) );
+			$dates_ok = false;
+		}
+		if ( $dates_ok ) {
+			update_post_meta( $post_id, '_pxv_start_date', $raw_start );
+			update_post_meta( $post_id, '_pxv_end_date', $raw_end );
+		}
+
+		$share_on = ( isset( $_POST['pxv_share_enabled'] ) && '1' === (string) wp_unslash( $_POST['pxv_share_enabled'] ) ) ? '1' : '0';
 		update_post_meta( $post_id, '_pxv_share_enabled', $share_on );
 
 		if ( current_user_can( 'unfiltered_html' ) && isset( $_POST['pxv_code'] ) ) {
 			update_post_meta( $post_id, '_pxv_code', (string) wp_unslash( $_POST['pxv_code'] ) );
 		}
+
+		if ( class_exists( 'PXV_Cache' ) ) {
+			PXV_Cache::purge( 'campaign_saved' );
+		}
+	}
+
+	/**
+	 * Resolve e armazena dimensões intrínsecas de imagens locais da Biblioteca de Mídia.
+	 */
+	private static function store_image_dimensions( int $post_id, string $variant, string $url ): void {
+		$w_key = '_pxv_img_' . $variant . '_w';
+		$h_key = '_pxv_img_' . $variant . '_h';
+		if ( '' === $url ) {
+			delete_post_meta( $post_id, $w_key );
+			delete_post_meta( $post_id, $h_key );
+			return;
+		}
+		$att_id = attachment_url_to_postid( $url );
+		if ( $att_id > 0 ) {
+			$src = wp_get_attachment_image_src( $att_id, 'full' );
+			if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+				update_post_meta( $post_id, $w_key, (int) $src[1] );
+				update_post_meta( $post_id, $h_key, (int) $src[2] );
+				return;
+			}
+		}
+		delete_post_meta( $post_id, $w_key );
+		delete_post_meta( $post_id, $h_key );
 	}
 
 	/**
@@ -435,14 +577,19 @@ class PXV_CPT {
 			$kind = (string) get_post_meta( $post_id, '_pxv_kind', true );
 			echo esc_html( 'code' === $kind ? __( 'Tag externa', 'paradoxo-vitrine' ) : __( 'Imagem', 'paradoxo-vitrine' ) );
 		} elseif ( 'pxv_status' === $col ) {
-			$active = (string) get_post_meta( $post_id, '_pxv_active', true );
-			echo '1' === $active
-				? '<span class="pxv-tag pxv-tag--ok">' . esc_html__( 'Ativa', 'paradoxo-vitrine' ) . '</span>'
-				: '<span class="pxv-tag pxv-tag--warn">' . esc_html__( 'Pausada', 'paradoxo-vitrine' ) . '</span>';
+			$raw    = get_post_meta( $post_id, '_pxv_active', true );
+			$active = ( '1' === (string) $raw );
+			if ( ! $active ) {
+				echo '<span class="pxv-tag pxv-tag--warn">' . esc_html__( 'Pausada', 'paradoxo-vitrine' ) . '</span>';
+			} elseif ( ! self::is_within_schedule( $post_id ) ) {
+				echo '<span class="pxv-tag">' . esc_html__( 'Fora do período', 'paradoxo-vitrine' ) . '</span>';
+			} else {
+				echo '<span class="pxv-tag pxv-tag--ok">' . esc_html__( 'Ativa', 'paradoxo-vitrine' ) . '</span>';
+			}
 		} elseif ( 'pxv_stats' === $col ) {
 			global $wpdb;
 			$table = PXV_Metrics::table_name();
-			$start = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -29 days' ) );
+			$start = self::date_minus_days( 29 );
 			$row   = $wpdb->get_row(
 				$wpdb->prepare(
 					"SELECT COALESCE(SUM(impressions),0) AS imp, COALESCE(SUM(clicks),0) AS clk FROM {$table} WHERE item_id = %d AND date >= %s",

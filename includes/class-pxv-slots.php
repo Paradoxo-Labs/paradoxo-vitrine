@@ -100,6 +100,9 @@ class PXV_Slots {
 				'auto_insert' => in_array( $auto_insert, $modes, true ) ? $auto_insert : 'none',
 			);
 			update_option( self::OPTION_KEY, $custom, false );
+			if ( class_exists( 'PXV_Cache' ) ) {
+				PXV_Cache::purge( 'slot_saved' );
+			}
 		}
 
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . PXV_CPT::POST_TYPE . '&page=pxv-slots&saved=1' ) );
@@ -117,6 +120,9 @@ class PXV_Slots {
 		if ( isset( $custom[ $slug ] ) ) {
 			unset( $custom[ $slug ] );
 			update_option( self::OPTION_KEY, $custom, false );
+			if ( class_exists( 'PXV_Cache' ) ) {
+				PXV_Cache::purge( 'slot_deleted' );
+			}
 		}
 
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . PXV_CPT::POST_TYPE . '&page=pxv-slots&deleted=1' ) );
@@ -124,10 +130,106 @@ class PXV_Slots {
 	}
 
 	/**
+	 * Verifica se o conteúdo já contém manualmente o espaço (shortcode ou HTML renderizado).
+	 */
+	private static function content_has_slot( string $content, string $slug ): bool {
+		$quoted = preg_quote( $slug, '/' );
+		if ( preg_match( '/\[paradoxo_vitrine\b[^\]]*\bslot\s*=\s*["\']?' . $quoted . '["\']?(?=[\s\]])/i', $content ) ) {
+			return true;
+		}
+		if ( preg_match( '/data-pxv-slot\s*=\s*["\']' . $quoted . '["\']/i', $content ) ) {
+			return true;
+		}
+		if ( 'topo_1' === $slug && preg_match( '/\[paradoxo_vitrine\s*\]/i', $content ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Localiza os offsets finais (logo após `</p>`) apenas dos parágrafos de nível raiz,
+	 * ignorando `<p>` aninhados em `blockquote`, `div`, `figure`, listas, tabelas e blocos crus.
+	 *
+	 * @return int[] Offsets de byte em ordem crescente.
+	 */
+	public static function find_top_level_paragraph_ends( string $html ): array {
+		$ends       = array();
+		$len        = strlen( $html );
+		$pos        = 0;
+		$block_depth = 0;
+		$raw_tag    = '';
+		$containers = array(
+			'blockquote', 'div', 'figure', 'aside', 'section', 'article',
+			'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th',
+			'ul', 'ol', 'li', 'details', 'summary', 'form', 'fieldset',
+			'nav', 'header', 'footer',
+		);
+		$raw_tags   = array( 'pre', 'code', 'script', 'style', 'noscript', 'textarea' );
+
+		while ( $pos < $len ) {
+			$lt = strpos( $html, '<', $pos );
+			if ( false === $lt ) {
+				break;
+			}
+
+			// Ignora comentários HTML e blocos Gutenberg (<!-- wp:... -->).
+			if ( 0 === substr_compare( $html, '<!--', $lt, 4 ) ) {
+				$comment_end = strpos( $html, '-->', $lt + 4 );
+				$pos         = ( false === $comment_end ) ? $len : ( $comment_end + 3 );
+				continue;
+			}
+
+			if ( ! preg_match( '/\G<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/s', $html, $m, 0, $lt ) ) {
+				$pos = $lt + 1;
+				continue;
+			}
+
+			$is_close = ( '/' === $m[1] );
+			$tag      = strtolower( $m[2] );
+			$attrs    = $m[3];
+			$is_self  = ( ! $is_close && '' !== $attrs && '/' === substr( rtrim( $attrs ), -1 ) );
+			$tag_end  = $lt + strlen( $m[0] );
+			$pos      = $tag_end;
+
+			// Dentro de tag crua (<pre>, <script>, <style> etc.), só observa seu fechamento.
+			if ( '' !== $raw_tag ) {
+				if ( $is_close && $tag === $raw_tag ) {
+					$raw_tag = '';
+				}
+				continue;
+			}
+
+			if ( ! $is_close && ! $is_self && in_array( $tag, $raw_tags, true ) ) {
+				$raw_tag = $tag;
+				continue;
+			}
+
+			if ( in_array( $tag, $containers, true ) ) {
+				if ( $is_close ) {
+					$block_depth = max( 0, $block_depth - 1 );
+				} elseif ( ! $is_self ) {
+					++$block_depth;
+				}
+				continue;
+			}
+
+			if ( 'p' === $tag && $is_close && 0 === $block_depth ) {
+				$ends[] = $tag_end;
+			}
+		}
+
+		return $ends;
+	}
+
+	/**
 	 * Injeção automática opcional em matérias (`is_single()`), funcionando em qualquer tema.
+	 *
+	 * - Ignora espaços já presentes manualmente no conteúdo (shortcode ou `data-pxv-slot`).
+	 * - Conta apenas parágrafos `<p>` de nível raiz.
+	 * - Se não houver parágrafos suficientes para `after_p_N`, o espaço não é inserido.
 	 */
 	public static function inject_into_content( string $content ): string {
-		if ( ! is_single() || ! in_the_loop() || ! is_main_query() || is_admin() ) {
+		if ( ! is_single() || ! in_the_loop() || ! is_main_query() || is_admin() || '' === trim( $content ) ) {
 			return $content;
 		}
 
@@ -137,7 +239,11 @@ class PXV_Slots {
 			if ( 'none' === $mode ) {
 				continue;
 			}
-			$by_mode[ $mode ][] = (string) $slug;
+			$slug_key = (string) $slug;
+			if ( self::content_has_slot( $content, $slug_key ) ) {
+				continue;
+			}
+			$by_mode[ $mode ][] = $slug_key;
 		}
 		if ( empty( $by_mode ) ) {
 			return $content;
@@ -151,20 +257,40 @@ class PXV_Slots {
 			return (string) ob_get_clean();
 		};
 
-		if ( ! empty( $by_mode['before_content'] ) ) {
-			$content = $render_many( $by_mode['before_content'] ) . $content;
+		// Calcula todas as inserções de parágrafos no HTML original antes de modificar.
+		$insertions = array();
+		$has_p_mode = false;
+		foreach ( array( 1, 2, 3, 4 ) as $n ) {
+			if ( ! empty( $by_mode[ 'after_p_' . $n ] ) ) {
+				$has_p_mode = true;
+				break;
+			}
 		}
 
-		foreach ( array( 1, 2, 3, 4 ) as $n ) {
-			$key = 'after_p_' . $n;
-			if ( empty( $by_mode[ $key ] ) ) {
-				continue;
+		if ( $has_p_mode ) {
+			$p_ends = self::find_top_level_paragraph_ends( $content );
+			foreach ( array( 1, 2, 3, 4 ) as $n ) {
+				$key = 'after_p_' . $n;
+				if ( empty( $by_mode[ $key ] ) || ! isset( $p_ends[ $n - 1 ] ) ) {
+					continue;
+				}
+				$html = $render_many( $by_mode[ $key ] );
+				if ( '' !== $html ) {
+					$offset                = $p_ends[ $n - 1 ];
+					$insertions[ $offset ] = ( $insertions[ $offset ] ?? '' ) . $html;
+				}
 			}
-			$parts = explode( '</p>', $content );
-			if ( count( $parts ) > $n ) {
-				$parts[ $n - 1 ] .= '</p>' . $render_many( $by_mode[ $key ] );
-				$content          = implode( '</p>', array_slice( $parts, 0, $n ) ) . implode( '</p>', array_slice( $parts, $n ) );
+
+			if ( ! empty( $insertions ) ) {
+				krsort( $insertions );
+				foreach ( $insertions as $offset => $snippet ) {
+					$content = substr_replace( $content, $snippet, $offset, 0 );
+				}
 			}
+		}
+
+		if ( ! empty( $by_mode['before_content'] ) ) {
+			$content = $render_many( $by_mode['before_content'] ) . $content;
 		}
 
 		if ( ! empty( $by_mode['after_content'] ) ) {
@@ -283,6 +409,7 @@ class PXV_Slots {
 									<option value="<?php echo esc_attr( $mk ); ?>"><?php echo esc_html( $ml ); ?></option>
 								<?php endforeach; ?>
 							</select>
+							<p class="pxv-help"><?php esc_html_e( 'Conta apenas parágrafos de nível raiz. Se a matéria não tiver parágrafos suficientes, o espaço não será inserido.', 'paradoxo-vitrine' ); ?></p>
 						</div>
 
 						<button type="submit" class="pxv-btn pxv-btn--action" style="justify-content:center;"><?php esc_html_e( 'Salvar espaço', 'paradoxo-vitrine' ); ?></button>

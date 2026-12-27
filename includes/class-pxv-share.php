@@ -25,7 +25,7 @@ class PXV_Share {
 
 	public static function handle_regenerate_token(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( 'Acesso negado.' );
+			wp_die( esc_html__( 'Acesso negado.', 'paradoxo-vitrine' ) );
 		}
 		$post_id = isset( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		check_admin_referer( 'pxv_regen_token_' . $post_id );
@@ -68,8 +68,7 @@ class PXV_Share {
 
 		$token = sanitize_text_field( wp_unslash( $_GET['pxv_report'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! preg_match( '/^[a-f0-9]{32}$/', $token ) ) {
-			status_header( 404 );
-			wp_die( 'Relatório não encontrado.' );
+			wp_die( esc_html__( 'Relatório não encontrado.', 'paradoxo-vitrine' ), esc_html__( 'Não encontrado', 'paradoxo-vitrine' ), array( 'response' => 404 ) );
 		}
 
 		$found = get_posts(
@@ -84,21 +83,20 @@ class PXV_Share {
 		);
 
 		if ( empty( $found ) ) {
-			status_header( 404 );
-			wp_die( 'Relatório não encontrado.' );
+			wp_die( esc_html__( 'Relatório não encontrado.', 'paradoxo-vitrine' ), esc_html__( 'Não encontrado', 'paradoxo-vitrine' ), array( 'response' => 404 ) );
 		}
 
 		$item_id = (int) $found[0];
 		$stored  = (string) get_post_meta( $item_id, '_pxv_share_token', true );
 		if ( ! hash_equals( $stored, $token ) || ! self::is_enabled( $item_id ) ) {
-			wp_die( 'Relatório não encontrado ou desativado.', 'Não encontrado', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'Relatório não encontrado ou desativado.', 'paradoxo-vitrine' ), esc_html__( 'Não encontrado', 'paradoxo-vitrine' ), array( 'response' => 404 ) );
 		}
 
 		global $wpdb;
 		$table = PXV_Metrics::table_name();
 		$days  = isset( $_GET['days'] ) ? max( 1, min( 365, (int) $_GET['days'] ) ) : 30; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$end   = current_time( 'Y-m-d' );
-		$start = gmdate( 'Y-m-d', strtotime( $end . ' -' . ( $days - 1 ) . ' days' ) );
+		$end   = PXV_CPT::today();
+		$start = PXV_CPT::date_minus_days( $days - 1 );
 
 		$totals = (array) $wpdb->get_row(
 			$wpdb->prepare(

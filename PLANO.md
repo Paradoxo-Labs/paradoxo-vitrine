@@ -1,23 +1,29 @@
-# Plano Completo — Paradoxo Vitrine (Open-Source)
+# Plano e Arquitetura — Paradoxo Vitrine (Open-Source)
 
-**Produto:** Paradoxo Vitrine (`paradoxo-vitrine`) | **Prefixo:** `pxv_` | **Licença:** GPL-2.0-or-later
+**Produto:** Paradoxo Vitrine (`paradoxo-vitrine`) | **Prefixo:** `pxv_` | **Licença:** GPL-2.0-or-later | **Versão atual:** `1.5.0`
 **Custo de operação:** R$ 0 (100% WordPress nativo + zero API paga).
-**Primeiro caso real de validação:** portal de notícias (`andregomespb.com.br` na réplica local isolada — **zero dados de clientes** neste repositório).
+**Primeiro caso real de validação:** portal de notícias (`andregomespb.com.br` em réplica local isolada — **zero dados de clientes** neste repositório).
 
-## Roadmap em Etapas
+## Histórico de Etapas
 
 | Versão | Escopo | Status |
 | --- | --- | --- |
-| **v0.1 — MVP Core** | Bootstrap do plugin, CPT `pxv_item`, metaboxes (Banner próprio + Tag de terceiro), 8 espaços padrão extensíveis via filtro `pxv_slots`, agendamento início/fim, filtro de dispositivo, `preconnect` automático único no `<head>`, shortcode `[paradoxo_vitrine]` e helper `pxv_render_slot()`. | **Concluída (base criada)** |
-| **v0.2 — Métricas Cache-Safe** | Tabela própria agregada por dia (`{prefix}pxv_daily`: `date`, `item_id`, `slot`, `device`, `impressions`, `viewable`, `clicks`), endpoint REST leve (`POST /wp-json/paradoxo-vitrine/v1/hit`), JS mínimo (`IntersectionObserver` ≥ 50% por 1 s + `sendBeacon`), zero escrita durante geração HTML. | **Concluída** |
-| **v0.3 — Relatórios no WP Admin** | Tela **Vitrine → Relatórios** com cards (Impressões, Visualizações reais, Cliques, CTR), filtros (Hoje, 7d, 30d, 90d, campanha, espaço, desktop/mobile), gráfico leve em SVG/HTML puro e exportação CSV. | **Concluída** |
-| **v0.4 — Comercial e GA4** | Link público somente leitura por token (`/vitrine-relatorio/?token=...`) para enviar ao anunciante + opção de disparar eventos `pxv_view` / `pxv_click` no GA4 (`gtag`). | **Concluída** |
-| **v1.0 — Publicação Aberta** | `readme.txt` no padrão WordPress.org, internacionalização (`load_plugin_textdomain`), revisão de segurança (WordPress Coding Standards / Plugin Check), release v1.0.0 no GitHub e submissão opcional ao `wordpress.org/plugins/`. | **Concluída** |
+| **v1.0 — Base** | CPT `pxv_item`, metaboxes (imagem própria + tag externa), 8 espaços padrão extensíveis via `pxv_slots`, agendamento início/fim, `preconnect` automático no `<head>`, shortcode `[paradoxo_vitrine]`, helper `pxv_render_slot()`, tabela agregada `{prefix}pxv_daily`, métricas e relatório por token. | Concluída |
+| **v1.1–v1.2 — Painel e Marca** | Dashboard SVG com viewability e insights, identidade visual Paradoxo Labs (Carvão, Papel e Vermelho), link compartilhável desativado por padrão com revogação. | Concluída |
+| **v1.3 — UX / a11y** | Encapsulamento CSS, foco visível, selects com chevron, eixo Y no gráfico, preview com dimensões reais e labels completos do CPT. | Concluída |
+| **v1.4 — Espaços** | Tela `Vitrine → Espaços` para criar/remover espaços reutilizáveis e inserção automática em matérias (`the_content`). | Concluída |
+| **v1.5 — Confiabilidade e Auditoria** | Corrige status pausado, seleção determinística por dispositivo, shortcode sem atributos, limite antes do agendamento, fuso local/validação de datas, integridade dos endpoints de métricas, scanner HTML de parágrafos, `width`/`height` automáticos, rastreamento MRC/aba oculta, GA4 opt-in, hook de purga de cache e alinhamento documental. | Concluída em branch (aguardando revisão) |
 
 ## Princípios de Arquitetura
 
-1. **Performance primeiro:** CSS/JS mínimos, zero jQuery, zero biblioteca pesada externa, HTML 100% cacheável (LiteSpeed Cache, Cloudflare, Nginx FastCGI).
-2. **Transparência com auditoria:** scripts de terceiros (ex.: Metrike, AdSense, GAM) são entregues exatamente como cadastrados — nunca modificados ou camuflados.
-3. **Banco enxuto:** métricas sempre agregadas por dia (uma campanha rodando 1 ano gera ~730 linhas, não milhões).
-4. **Reaproveitável:** qualquer tema ou site WordPress pode registrar seus próprios espaços via `add_filter( 'pxv_slots', ... )`.
-5. **Privacidade:** zero coleta de IP, cookie de rastreio ou dado pessoal do visitante nas métricas internas.
+1. **Performance e cache:** CSS/JS mínimos, zero jQuery, zero biblioteca externa pesada, coleta de métricas sempre compatível com cache de página (zero escrita durante a geração do HTML).
+2. **Invalidação honesta:** mudanças de campanha/espaço e o rollover diário (`pxv_daily_rollover`) acionam integrações locais suportadas e o hook `pxv_cache_purged`. Caches externos (CDN/proxy) exigem integração própria ou TTL curto.
+3. **Transparência com auditoria:** scripts de terceiros (ex.: Metrike, AdSense, GAM) são entregues exatamente como cadastrados — nunca modificados ou camuflados. Contadores públicos internos **não** substituem métricas auditadas de faturamento.
+4. **Banco enxuto e privacidade:** métricas agregadas por dia (uma campanha rodando 1 ano gera ~730 linhas, não milhões), sem armazenamento de IP, cookie de rastreio ou dados pessoais.
+5. **Reaproveitável:** qualquer tema WordPress pode registrar espaços via `add_filter( 'pxv_slots', ... )` ou `Vitrine → Espaços`.
+
+## Próximos passos opcionais
+
+- Bloco Gutenberg / Widget nativo para seleção visual de espaço.
+- Testes automatizados em CI (PHPUnit + WP Test Suite) e execução formal do **Plugin Check**.
+- Preparação de `.pot` / traduções e submissão futura ao `wordpress.org/plugins/`.
