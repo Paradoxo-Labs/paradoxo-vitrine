@@ -1,0 +1,58 @@
+name: Release — Paradoxo Vitrine
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Gerar ZIP oficial e publicar GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configurar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validar marca, PHP, JS e versão
+        run: |
+          python3 scripts/verify-brand.py
+          find . -name "*.php" -not -path "./.git/*" -not -path "./dist/*" -print0 | xargs -0 -n1 php -l
+          node --check assets/js/pxv-admin.js
+          node --check assets/js/pxv-track.js
+          PLUGIN_VER=$(grep -iE '^\s*\*\s*Version:' paradoxo-vitrine.php | head -n1 | awk '{print $3}' | tr -d '\r')
+          CONST_VER=$(grep -oE "define\(\s*'PXV_VERSION',\s*'[^']+'" paradoxo-vitrine.php | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
+          README_VER=$(grep -iE '^Stable tag:' readme.txt | head -n1 | awk '{print $3}' | tr -d '\r')
+          TAG_VER="${GITHUB_REF#refs/tags/v}"
+          if [ "$PLUGIN_VER" != "$CONST_VER" ] || [ "$PLUGIN_VER" != "$README_VER" ] || [ "$PLUGIN_VER" != "$TAG_VER" ]; then
+            echo "Erro: versões divergentes (header=$PLUGIN_VER, const=$CONST_VER, readme=$README_VER, tag=$TAG_VER)"
+            exit 1
+          fi
+
+      - name: Construir ZIP oficial + SHA-256
+        run: |
+          bash scripts/build-wporg-zip.sh
+          (cd dist && sha256sum paradoxo-vitrine-*.zip > paradoxo-vitrine.sha256)
+
+      - name: Publicar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

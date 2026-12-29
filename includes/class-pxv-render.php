@@ -19,9 +19,15 @@ class PXV_Render {
 	 */
 	private static array $runtime_cache = array();
 
+	/**
+	 * Indica se algum anúncio de código de terceiro foi renderizado na requisição atual.
+	 */
+	private static bool $has_code_slots = false;
+
 	public static function init(): void {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_styles' ) );
 		add_action( 'wp_head', array( __CLASS__, 'print_preconnects' ), 2 );
+		add_action( 'wp_footer', array( __CLASS__, 'print_empty_slot_guard' ), 99 );
 		add_shortcode( 'paradoxo_vitrine', array( __CLASS__, 'shortcode' ) );
 	}
 
@@ -34,13 +40,14 @@ class PXV_Render {
 
 	public static function enqueue_styles(): void {
 		$css_path = PXV_PLUGIN_DIR . 'assets/css/pxv-front.css';
-		if ( file_exists( $css_path ) ) {
-			wp_enqueue_style(
-				'pxv-front',
-				PXV_PLUGIN_URL . 'assets/css/pxv-front.css',
-				array(),
-				(string) filemtime( $css_path )
-			);
+		if ( ! file_exists( $css_path ) ) {
+			return;
+		}
+		$css = (string) file_get_contents( $css_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents_used
+		if ( '' !== trim( $css ) ) {
+			wp_register_style( 'pxv-front', false, array(), (string) filemtime( $css_path ) );
+			wp_enqueue_style( 'pxv-front' );
+			wp_add_inline_style( 'pxv-front', $css );
 		}
 	}
 
@@ -260,14 +267,23 @@ class PXV_Render {
 			}
 		}
 
+		$kind_attr  = ( 'code' === $kind ) ? 'code' : 'image';
 		$style_attr = '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '';
-		echo '<div class="' . esc_attr( $cls ) . '"' . $style_attr . ' data-pxv-item="' . esc_attr( (string) $item->ID ) . '" data-pxv-slot="' . esc_attr( $slot ) . '" data-pxv-visibility="' . esc_attr( $visibility ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<div class="' . esc_attr( $cls ) . '"' . $style_attr . ' data-pxv-item="' . esc_attr( (string) $item->ID ) . '" data-pxv-slot="' . esc_attr( $slot ) . '" data-pxv-visibility="' . esc_attr( $visibility ) . '" data-pxv-kind="' . esc_attr( $kind_attr ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<span class="pxv-caption">' . esc_html__( 'Publicidade', 'paradoxo-vitrine' ) . '</span>';
 
 		if ( 'code' === $kind ) {
-			// Tag de terceiro preservada intacta para auditoria.
+			self::$has_code_slots = true;
+			// Tag de terceiro preservada para auditoria (com substituição segura de macros legadas).
 			// Nota: CSS display:none não impede execução de scripts de terceiros em elementos ocultos.
-			echo (string) get_post_meta( $item->ID, '_pxv_code', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$code = (string) get_post_meta( $item->ID, '_pxv_code', true );
+			$host = (string) ( wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ?: '' );
+			$code = str_replace(
+				array( '%%CACHEBUSTER%%', '%%REFERRER_URL_ESC%%', '%%SITE%%' ),
+				array( (string) wp_rand( 100000, 99999999 ), rawurlencode( home_url( '/' ) ), rawurlencode( $host ) ),
+				$code
+			);
+			echo $code; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		} else {
 			$img_d = (string) get_post_meta( $item->ID, '_pxv_img_desktop', true );
 			$img_m = (string) get_post_meta( $item->ID, '_pxv_img_mobile', true );
@@ -320,5 +336,61 @@ class PXV_Render {
 		foreach ( $selected as $entry ) {
 			self::render_item( $entry['item'], $slot, $entry['visibility'], $min_h );
 		}
+	}
+
+	/**
+	 * Oculta automaticamente espaços de código de terceiros (ex.: iframes/tags externas)
+	 * quando não renderizam nenhum criativo visível (campanha vazia, bloqueio ou erro de rede),
+	 * reexibindo automaticamente caso o criativo chegue depois.
+	 */
+	public static function print_empty_slot_guard(): void {
+		if ( ! self::$has_code_slots ) {
+			return;
+		}
+		?>
+		<script data-no-optimize="1" data-no-defer="1">
+		(function () {
+			var slots = document.querySelectorAll('.pxv-slot[data-pxv-kind="code"]');
+			if (!slots.length) return;
+
+			function hasCreative(slot) {
+				var nodes = slot.querySelectorAll('iframe, img, ins, canvas, object, embed, svg');
+				for (var i = 0; i < nodes.length; i++) {
+					var rect = nodes[i].getBoundingClientRect();
+					if (rect.width >= 20 && rect.height >= 20) return true;
+				}
+				return false;
+			}
+
+			function sync(slot) {
+				if (hasCreative(slot)) {
+					slot.classList.remove('pxv-slot--empty');
+				} else {
+					slot.classList.add('pxv-slot--empty');
+				}
+			}
+
+			function start() {
+				slots.forEach(function (slot) {
+					setTimeout(function () { sync(slot); }, 2500);
+					if (window.MutationObserver) {
+						var mo = new MutationObserver(function () {
+							if (hasCreative(slot)) {
+								slot.classList.remove('pxv-slot--empty');
+							}
+						});
+						mo.observe(slot, { childList: true, subtree: true, attributes: true });
+					}
+				});
+			}
+
+			if (document.readyState === 'complete') {
+				start();
+			} else {
+				window.addEventListener('load', start, { once: true });
+			}
+		})();
+		</script>
+		<?php
 	}
 }

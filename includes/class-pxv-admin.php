@@ -23,7 +23,7 @@ class PXV_Admin {
 			'edit.php?post_type=' . PXV_CPT::POST_TYPE,
 			__( 'Relatórios — Paradoxo Vitrine', 'paradoxo-vitrine' ),
 			__( 'Relatórios', 'paradoxo-vitrine' ),
-			'manage_options',
+			PXV_CPT::capability(),
 			'pxv-reports',
 			array( __CLASS__, 'render_page' )
 		);
@@ -271,7 +271,7 @@ class PXV_Admin {
 	}
 
 	public static function export_csv(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( PXV_CPT::capability() ) ) {
 			wp_die( esc_html__( 'Acesso negado.', 'paradoxo-vitrine' ) );
 		}
 		check_admin_referer( 'pxv_export_csv' );
@@ -297,7 +297,7 @@ class PXV_Admin {
 	}
 
 	public static function render_page(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( PXV_CPT::capability() ) ) {
 			return;
 		}
 		$f     = self::get_filters();

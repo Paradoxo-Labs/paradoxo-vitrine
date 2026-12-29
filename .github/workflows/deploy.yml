@@ -1,0 +1,135 @@
+name: Deploy — Paradoxo Vitrine
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Ambiente de destino"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+          - novo
+      ref:
+        description: "Tag ou branch para deploy (ex: v1.5.2 ou main)"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-plugin-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy paradoxo-vitrine (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TARGET_ENV: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+
+      - name: Configurar Python e PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - name: Validar marca, PHP e JS
+        run: |
+          python3 scripts/verify-brand.py
+          find . -name "*.php" -not -path "./.git/*" -not -path "./dist/*" -print0 | xargs -0 -n1 php -l
+          node --check assets/js/pxv-admin.js
+          node --check assets/js/pxv-track.js
+
+      - name: Construir pacote oficial
+        run: bash scripts/build-wporg-zip.sh
+
+      - name: Publicar via SSH com troca atômica e rollback
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_PORT" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "Erro: configure os secrets SSH_HOST, SSH_PORT, SSH_USER e SSH_PRIVATE_KEY."
+            exit 1
+          fi
+
+          case "$TARGET_ENV" in
+            production)
+              REMOTE_ROOT="/home/${SSH_USER}/domains/andregomespb.com.br/public_html"
+              CHECK_URL="https://andregomespb.com.br/"
+              ;;
+            novo)
+              REMOTE_ROOT="/home/${SSH_USER}/domains/andregomespb.com.br/public_html/novo"
+              CHECK_URL="https://novo.andregomespb.com.br/"
+              ;;
+            *)
+              REMOTE_ROOT="/home/${SSH_USER}/domains/andregomespb.com.br/public_html/staging"
+              CHECK_URL="https://staging.andregomespb.com.br/"
+              ;;
+          esac
+
+          ZIP_PATH=$(ls dist/paradoxo-vitrine-*.zip | head -n1)
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          STAMP=$(date +%Y%m%d-%H%M%S)
+          scp -i ~/.ssh/deploy_key -P "$SSH_PORT" \
+            "$ZIP_PATH" \
+            "${SSH_USER}@${SSH_HOST}:/tmp/paradoxo-vitrine-${STAMP}.zip"
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- \
+            "$REMOTE_ROOT" "/tmp/paradoxo-vitrine-${STAMP}.zip" "$TARGET_ENV" "$STAMP" "$CHECK_URL" << 'EOF'
+            set -euo pipefail
+            REMOTE_ROOT="$1"
+            ZIP_FILE="$2"
+            TARGET_ENV="$3"
+            STAMP="$4"
+            CHECK_URL="$5"
+            PLUGINS_DIR="$REMOTE_ROOT/wp-content/plugins"
+            TARGET_DIR="$PLUGINS_DIR/paradoxo-vitrine"
+            TMP_EXTRACT="$HOME/backups-deploy/extract-pxv-${STAMP}"
+            BACKUP_DIR="$HOME/backups-deploy/paradoxo-vitrine-${TARGET_ENV}-${STAMP}"
+
+            mkdir -p "$PLUGINS_DIR" "$TMP_EXTRACT"
+            unzip -q "$ZIP_FILE" -d "$TMP_EXTRACT"
+            find "$TMP_EXTRACT/paradoxo-vitrine" -type d -exec chmod 755 {} +
+            find "$TMP_EXTRACT/paradoxo-vitrine" -type f -exec chmod 644 {} +
+
+            if [ -d "$TARGET_DIR" ]; then
+              mv "$TARGET_DIR" "$BACKUP_DIR"
+            fi
+            mv "$TMP_EXTRACT/paradoxo-vitrine" "$TARGET_DIR"
+            rm -rf "$TMP_EXTRACT" "$ZIP_FILE"
+
+            if command -v wp >/dev/null 2>&1 && [ -f "$REMOTE_ROOT/wp-config.php" ]; then
+              wp --path="$REMOTE_ROOT" litespeed-purge all >/dev/null 2>&1 || true
+            fi
+
+            HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$CHECK_URL" || echo "000")
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "FALHA no smoke test ($HTTP_CODE). Executando rollback..."
+              rm -rf "$TARGET_DIR"
+              if [ -d "$BACKUP_DIR" ]; then
+                mv "$BACKUP_DIR" "$TARGET_DIR"
+              fi
+              exit 1
+            fi
+            echo "Deploy do plugin concluído e validado ($HTTP_CODE em $CHECK_URL). Backup em $BACKUP_DIR"
+          EOF
+          rm -f ~/.ssh/deploy_key

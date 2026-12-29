@@ -24,6 +24,15 @@ class PXV_CPT {
 	}
 
 	/**
+	 * Retorna a capability exigida para gerenciar campanhas, relatórios e links do Vitrine.
+	 * Padrão: 'manage_options' (pode ser alterado via filtro `pxv_capability`, ex.: 'edit_pages').
+	 */
+	public static function capability(): string {
+		$cap = (string) apply_filters( 'pxv_capability', 'manage_options' );
+		return '' !== $cap ? $cap : 'manage_options';
+	}
+
+	/**
 	 * Retorna a data atual (YYYY-MM-DD) no fuso horário configurado no WordPress.
 	 */
 	public static function today(): string {
@@ -179,13 +188,13 @@ class PXV_CPT {
 				'supports'        => array( 'title' ),
 				'capability_type' => 'post',
 				'capabilities'    => array(
-					'edit_post'          => 'manage_options',
-					'read_post'          => 'manage_options',
-					'delete_post'        => 'manage_options',
-					'edit_posts'         => 'manage_options',
-					'edit_others_posts'  => 'manage_options',
-					'publish_posts'      => 'manage_options',
-					'read_private_posts' => 'manage_options',
+					'edit_post'          => self::capability(),
+					'read_post'          => self::capability(),
+					'delete_post'        => self::capability(),
+					'edit_posts'         => self::capability(),
+					'edit_others_posts'  => self::capability(),
+					'publish_posts'      => self::capability(),
+					'read_private_posts' => self::capability(),
 				),
 			)
 		);
@@ -375,7 +384,7 @@ class PXV_CPT {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 			return;
 		}
-		if ( ! current_user_can( 'manage_options' ) || self::POST_TYPE !== $post->post_type ) {
+		if ( ! current_user_can( self::capability() ) || self::POST_TYPE !== $post->post_type ) {
 			return;
 		}
 

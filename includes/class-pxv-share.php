@@ -24,7 +24,7 @@ class PXV_Share {
 	}
 
 	public static function handle_regenerate_token(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( PXV_CPT::capability() ) ) {
 			wp_die( esc_html__( 'Acesso negado.', 'paradoxo-vitrine' ) );
 		}
 		$post_id = isset( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
